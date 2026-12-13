@@ -20,16 +20,14 @@ const { primary = false, headerTools = false, ...head } = Astro.props;
 		<script>
 			import '../scripts/page-transitions';
 
-			if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-				const observer = new IntersectionObserver((entries) => {
-					for (const entry of entries) {
-						if (!entry.isIntersecting) continue;
-						entry.target.classList.add('is-in');
-						observer.unobserve(entry.target);
-					}
-				}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-				document.querySelectorAll('main section:not([data-no-reveal])').forEach((section) => observer.observe(section));
-			}
+			const observer = new IntersectionObserver((entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					entry.target.classList.add('is-in');
+					observer.unobserve(entry.target);
+				}
+			}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+			document.querySelectorAll('main section:not([data-no-reveal])').forEach((section) => observer.observe(section));
 		</script>
 	</head>
 	<body class={primary ? 'portfolio-primary-page' : 'portfolio-secondary-page'}>
