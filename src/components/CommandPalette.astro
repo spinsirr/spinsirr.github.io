@@ -137,7 +137,7 @@ const items = [
 		let active = 0;
 		let previousFocus: HTMLElement | null = null;
 		const background = [...document.body.children].filter((element) => element !== cmdk);
-		const trigger = document.querySelector<HTMLElement>('[data-cmdk-open]');
+		const triggers = document.querySelectorAll<HTMLElement>('[data-cmdk-open]');
 		const visible = () => [...list.querySelectorAll('li')].filter((li) => !(li as HTMLElement).hidden);
 		const focusable = () => [
 			input,
@@ -166,9 +166,9 @@ const items = [
 		const open = () => {
 			previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
 				? document.activeElement
-				: trigger;
+				: triggers[0] ?? null;
 			cmdk.hidden = false;
-			trigger?.setAttribute('aria-expanded', 'true');
+			triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'true'));
 			background.forEach((element) => element.setAttribute('inert', ''));
 			input.value = '';
 			filter();
@@ -177,7 +177,7 @@ const items = [
 		};
 		const close = () => {
 			cmdk.hidden = true;
-			trigger?.setAttribute('aria-expanded', 'false');
+			triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'false'));
 			background.forEach((element) => element.removeAttribute('inert'));
 			document.body.style.overflow = '';
 			previousFocus?.focus();
@@ -218,6 +218,6 @@ const items = [
 
 		input.addEventListener('input', filter);
 		cmdk.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
-		document.querySelectorAll('[data-cmdk-open]').forEach((el) => el.addEventListener('click', open));
+		triggers.forEach((trigger) => trigger.addEventListener('click', open));
 	}
 </script>
