@@ -119,7 +119,7 @@ But once an agent can spend or charge, the controls stop being optional. You wan
 
 A chat box is the lowest-effort agent UI, and it shows. Text scrolling in a window is fine for a prototype, but a real product needs the agent's work to land *in the interface*: an estimate appears as a card, a status flips, and a button does the thing the agent decided to do.
 
-AG-UI is the fix: a protocol for streaming agent state and actions into the frontend, so the UI reflects what the agent is doing rather than printing what it said. In Fixo, the chat is the entry point. AG-UI is what makes the rest feel like software instead of a transcript.
+[AG-UI](https://docs.ag-ui.com/introduction) is the fix: a protocol for streaming agent state and actions into the frontend, so the UI reflects what the agent is doing rather than printing what it said. In Fixo, the chat is the entry point. AG-UI is what makes the rest feel like software instead of a transcript.
 
 This is also why AG-UI pairs with the Deno/Hono backend. The agent service emits state and actions; AG-UI carries them to the Next.js surface; the UI renders them as real interface. Those are the halves of making an agent a participant in the product instead of a text generator bolted to the side of it.
 

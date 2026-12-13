@@ -19,7 +19,7 @@ I was also forwarding services onto different local ports so the two development
 
 I moved the project to the devbox, changed my mind and went back to using the Mac copy, then moved it again. The final decision was to do the development directly on the devbox through Orca. I removed the Mac checkout and the sync wrapper.
 
-The project now has its main checkout and task worktrees on the same machine. Other projects still live on my Mac. I choose where each project lives rather than maintaining a matching copy on both.
+The project now has its main checkout and [task worktrees](https://git-scm.com/docs/git-worktree) on the same machine. Other projects still live on my Mac. I choose where each project lives rather than maintaining a matching copy on both.
 
 <figure class="devbox-paths">
   <div class="devbox-paths-client"><strong>MacBook</strong><span>Orca client</span></div>

@@ -20,7 +20,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 	</div>
 	{!featured && (
 		<div data-writing-controls>
-			<div class="filters" role="group" aria-label="Filter articles">
+			<div class="filters" role="group" aria-label="Filter articles" data-writing-topics>
 				{WRITING_TOPICS.map((topic) => <button type="button" class:list={{ active: topic === 'All' }} aria-pressed={topic === 'All'} data-writing-topic={topic.toLowerCase()}>{topic}</button>)}
 				<input type="search" placeholder="Search articles" aria-label="Search articles" data-writing-query />
 			</div>
@@ -47,20 +47,38 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 	import { matchesWriting } from '../utils/writing-filter';
 
 	const controls = document.querySelector<HTMLElement>('[data-writing-controls]');
+	const filters = controls?.querySelector<HTMLElement>('[data-writing-topics]');
 	const results = document.querySelector<HTMLElement>('[data-writing-results]');
 	const input = controls?.querySelector<HTMLInputElement>('[data-writing-query]');
 	const summary = controls?.querySelector<HTMLElement>('[data-writing-summary]');
-	if (controls && results && input && summary) {
-		const buttons = [...controls.querySelectorAll<HTMLButtonElement>('[data-writing-topic]')];
+	if (filters && results && input && summary) {
+		const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-writing-topic]')];
 		const rows = [...results.querySelectorAll<HTMLAnchorElement>('[data-article-link]')];
 		const url = new URL(location.href);
 		const savedTopic = url.searchParams.get('topic');
 		let topic = buttons.find((button) => button.dataset.writingTopic === savedTopic)?.dataset.writingTopic ?? 'all';
 		input.value = url.searchParams.get('q') ?? '';
 		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-		let animation: Animation | undefined;
+		let resultsMotion: Animation | undefined;
+		let indicatorMotion: Animation | undefined;
+		let labelMotion: Animation | undefined;
+		const indicator = document.createElement('span');
+		indicator.className = 'topic-indicator';
+		indicator.setAttribute('aria-hidden', 'true');
+		buttons.find((button) => button.dataset.writingTopic === topic)?.prepend(indicator);
+		filters.dataset.slidingIndicator = '';
+		const settleIndicator = () => {
+			indicatorMotion?.cancel();
+			labelMotion?.cancel();
+		};
+		if ('ResizeObserver' in window) new ResizeObserver(settleIndicator).observe(filters);
+		reducedMotion.addEventListener?.('change', () => {
+			if (!reducedMotion.matches) return;
+			settleIndicator();
+			resultsMotion?.cancel();
+		});
 
-		const update = (writeUrl: boolean, animate: boolean) => {
+		const update = (writeUrl: boolean) => {
 			const query = input.value;
 			let count = 0;
 			for (const row of rows) {
@@ -78,22 +96,36 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 				if (query.trim()) url.searchParams.set('q', query.trim()); else url.searchParams.delete('q');
 				history.replaceState(history.state, '', url);
 			}
-			if (animate && !reducedMotion.matches) {
-				animation?.cancel();
-				animation = results.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' });
-			}
 		};
 
-		for (const button of buttons) {
+		for (const [index, button] of buttons.entries()) {
 			button.addEventListener('click', () => {
 				const next = button.dataset.writingTopic ?? 'all';
 				if (next === topic) return;
+				const previous = buttons.findIndex((item) => item.dataset.writingTopic === topic);
+				const start = indicator.getBoundingClientRect();
+				settleIndicator();
+				resultsMotion?.cancel();
 				topic = next;
-				update(true, true);
+				update(true);
+				button.prepend(indicator);
+				if (reducedMotion.matches || !indicator.animate) return;
+				const end = indicator.getBoundingClientRect();
+				const timing = { duration: 320, easing: 'cubic-bezier(.25, .1, .25, 1)' };
+				indicatorMotion = indicator.animate([
+					{ transform: `translate(${start.x - end.x}px, ${start.y - end.y}px) scale(${start.width / end.width}, ${start.height / end.height})` },
+					{ transform: 'none' },
+				], timing);
+				labelMotion = button.animate([{ color: 'var(--ink)' }, { color: 'var(--ink)', offset: .55 }, { color: 'white' }], { duration: timing.duration });
+				const offset = index > previous ? 14 : -14;
+				resultsMotion = results.animate([{ opacity: .58, translate: `${offset}px 0` }, { opacity: 1, translate: 'none' }], timing);
 			});
 		}
-		input.addEventListener('input', () => update(true, false));
-		update(false, false);
+		input.addEventListener('input', () => {
+			resultsMotion?.cancel();
+			update(true);
+		});
+		update(false);
 
 		document.addEventListener('click', (event) => {
 			if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;

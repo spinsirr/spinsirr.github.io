@@ -43,13 +43,13 @@ We tested that question through the [Lore evaluation harness](https://github.com
 
 ## The extra text helped, then misled
 
-The source run answered **89.4%** correctly, up from **84.2%** with Memories alone. It fixed 38 answers and broke 12. The paired gain was 5.2 percentage points, with a 95% interval of 2.6 to 7.8 points. Questions about what the assistant said earlier gained the most.
+The source run answered **89.4%** correctly, up from **84.2%** with Memories alone. It fixed 38 answers and broke 12. The [paired gain](https://github.com/corespeed-io/lore/blob/d262faafd63a2c67f13def3758dbcb2fde07be7e/docs/research/memory-source-expansion.md#do-sources-help-at-all-all-500-questions-2026-10-15) was 5.2 percentage points, with a 95% interval of 2.6 to 7.8 points. Questions about what the assistant said earlier gained the most.
 
 The reader also consumed more text: 7,664 input tokens per question, compared with 2,229. This test measured a 3.4-fold increase in reader input. It did not measure a production cost or latency change.
 
 The problem appeared in questions with a false premise. A correct reader must decline when the record does not support the question. With Memories alone, it did that on 29 of 30 questions. With sources, it did so on 25 of 30. The raw conversation sometimes contained a nearby detail that made a wrong answer seem plausible.
 
-The [report's case review](https://github.com/corespeed-io/lore/blob/d262faafd63a2c67f13def3758dbcb2fde07be7e/docs/research/memory-source-expansion.md#do-sources-help-at-all-all-500-questions-2026-10-15) identifies three real abstention losses and one judge error. That distinction matters. The decline remains even when the judge error is excluded.
+The report's case review identifies three real abstention losses and one judge error. That distinction matters. The decline remains even when the judge error is excluded.
 
 ## Why the default stayed off
 

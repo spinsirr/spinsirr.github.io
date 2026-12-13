@@ -16,7 +16,7 @@ ogImage: '/blog/we-retrieved-the-memory-then-dropped-the-answer/hand-drawn.webp'
 
 We scored one 200-question Conflict run at two different boundaries. The numbers disagreed by 16.5 points.
 
-At the parent-Memory boundary, Recall@10 was **0.800**. At the exact answer-evidence boundary, it was **0.635**.
+At the parent-Memory boundary, Recall@10 was **0.800**. At the exact answer-evidence boundary, it was **0.635**. The [pinned benchmark notes](https://github.com/corespeed-io/lore/blob/f422692f5143f0295663d913eefece804a3ee551/docs/research/local-reranker-apple-silicon.md#lore-measurement-on-apple-m4-pro) report both measures.
 
 Same queries. Same retrieval profile. Same run.
 
@@ -110,12 +110,12 @@ These numbers are from a historical local ablation recorded before Lore's curren
 
 So this is not a Lore release score, an end-answer score, a SOTA claim, or a recommended context budget. It is a narrow result about where a retrieval metric can stop too early.
 
-The full experimental notes, including the exact profiles and caveats, are [pinned to the Lore commit used for this analysis](https://github.com/corespeed-io/lore/blob/f422692f5143f0295663d913eefece804a3ee551/docs/research/local-reranker-apple-silicon.md#the-conflict-workload).
+The full experimental notes, including the exact profiles and caveats, are pinned to the Lore commit used for this analysis.
 
 Discussion: [the original X article](https://x.com/zhao_spenc/status/2088447987471339644).
 
 ## References
 
-1. Cormack, Clarke, and Büttcher. [Reciprocal rank fusion outperforms Condorcet and individual rank learning methods](https://doi.org/10.1145/1571941.1572114). SIGIR 2009.
+1. Cormack, Clarke, and Büttcher. [Reciprocal rank fusion outperforms Condorcet and individual rank learning methods](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf). SIGIR 2009. DOI 10.1145/1571941.1572114.
 2. Hu et al. [MemoryAgentBench: Evaluating memory in LLM agents via incremental multi-turn interactions](https://openreview.net/forum?id=DT7JyQC3MR).
 3. Zhang et al. [Qwen3 Embedding: Advancing text embedding and reranking through foundation models](https://arxiv.org/abs/2506.05176).

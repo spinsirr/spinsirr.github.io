@@ -8,7 +8,7 @@ featured: false
 draft: false
 ---
 
-Suppose an agent needs to summarize a Slack discussion. The person requesting the summary may also have permission to send messages and manage integrations. The summary task needs a smaller set of permissions.
+Suppose an agent needs to summarize a [Slack discussion thread](https://docs.slack.dev/reference/methods/conversations.replies/). The person requesting the summary may also have permission to send messages and manage integrations. The summary task needs a smaller set of permissions.
 
 In an application with a fixed workflow, developers define the available operations in code. An agent chooses its next tool call at runtime. Its choices depend on the task, previous results, and content it reads.
 

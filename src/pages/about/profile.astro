@@ -25,7 +25,7 @@ const projectUrl = (name: string) => {
 						<p class="eyebrow">Cofounder &amp; engineer</p>
 						<h1>Hi, I'm<br /><span>Spencer.</span></h1>
 						<p class="hero-lead">
-							My background is in computer engineering. I co-founded
+							My background is in computer engineering. I <a href="https://corespeed.io/blog/introducing-corespeed">co-founded</a>
 							<a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>
 							and build backend systems and products, from gateways and billing to app access and memory.
 						</p>
@@ -64,21 +64,21 @@ const projectUrl = (name: string) => {
 						<div>
 							<h3><a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company} <span aria-hidden="true">↗</span></a></h3>
 							<p class="work-role">Cofounder and engineer</p>
-							<p>My work spans the backend for app access, tools, and memory, plus gateway, metering, and billing systems across CoreSpeed products. Earlier products included PaaS, AG0, xclaw, and Sarea.</p>
+							<p>My work spans the backend for <a href="/blog/scoping-permissions-for-an-agent-task/">app access</a>, tools, and memory, plus gateway, <a href="https://corespeed.io/docs/billing">metering, and billing</a> systems across CoreSpeed products. Earlier products included PaaS, AG0, xclaw, and Sarea.</p>
 						</div>
 					</article>
 					<article class="work-item">
 						<p class="work-number">02 / Products</p>
 						<div>
 							<h3>Independent work</h3>
-							<p><a href={projectUrl('BuildLog')} target="_blank" rel="noopener">BuildLog ↗</a> turns commits, PRs, and releases into draft posts. <a href={projectUrl('Fixo')} target="_blank" rel="noopener">Fixo ↗</a> began in late 2024 as HMLS, a mobile-mechanic platform, and now helps repair shops draft estimates and schedule work with human review.</p>
+							<p><a href={projectUrl('BuildLog')} target="_blank" rel="noopener">BuildLog ↗</a> turns commits, PRs, and releases into draft posts. <a href={projectUrl('Fixo')} target="_blank" rel="noopener">Fixo ↗</a> began in late 2024 as <a href="https://fixo.ink/story">HMLS, a mobile-mechanic platform</a>, and now helps repair shops draft estimates and schedule work with human review.</p>
 						</div>
 					</article>
 					<article class="work-item">
 						<p class="work-number">03 / Open source</p>
 						<div>
 							<h3><a href={projectUrl('Lore')} target="_blank" rel="noopener">Lore <span aria-hidden="true">↗</span></a></h3>
-							<p>Lore is memory infrastructure on Postgres and pgvector. Its evaluations ask whether retrieved context contains the answer-bearing evidence that actually reaches the model.</p>
+							<p>Lore is memory infrastructure on Postgres and pgvector. Its <a href="/blog/we-retrieved-the-memory-then-dropped-the-answer/">evidence evaluations</a> ask whether retrieved context contains the answer-bearing evidence that actually reaches the model.</p>
 						</div>
 					</article>
 				</div>

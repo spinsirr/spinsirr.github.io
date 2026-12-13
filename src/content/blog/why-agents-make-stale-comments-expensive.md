@@ -62,9 +62,9 @@ Writing those edits cost the agent little. Checking them fell to review: one-lin
 
 The fix is to stop writing file locations in code comments. In the worker, 231 files open with a comment that repeats their own path. A follow-up, not merged yet, deletes those lines.
 
-About 600 more lines point at another file by location. They will name the symbol instead: `recordUsage`, not `api-key-pg.ts`, or `{@link recordUsage}`, which the TypeScript language service resolves and renames.
+About 600 more lines point at another file by location. They will name the symbol instead: `recordUsage`, not `api-key-pg.ts`, or [`{@link recordUsage}`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-3.html#editor-support-for-link-tags), which the TypeScript language service resolves and renames.
 
-A comment saying a test fake "mirrors ApiKeyPgRow" becomes a `satisfies` constraint, so the compiler checks the mirror.
+A comment saying a test fake "mirrors ApiKeyPgRow" becomes a [`satisfies` constraint](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator), so the compiler checks the mirror.
 
 Docs keep their paths, because a docs map exists to say where files are. They get a link check that fails on a missing path. A CI check that rejects paths in code comments keeps the rule in place.
 

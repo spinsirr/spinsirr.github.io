@@ -67,7 +67,7 @@ Once opening works, there is another question: **which machine owns the browserâ
 
 A CLI on the remote machine may wait for an OAuth callback at `127.0.0.1`. If the authorization page opens in a browser running on the laptop, the eventual loopback request goes to the laptop. A window shown through a remote interface can look similar while its browser process runs elsewhere.
 
-For a loopback flow, the browser and callback listener need compatible network placement, or an explicit forwarding arrangement. [RFC 8252, section 7.3](https://www.rfc-editor.org/rfc/rfc8252#section-7.3) describes the loopback redirect mechanism. This is about network location, not a blanket recommendation to authenticate inside an IDE webview: the same RFC requires an appropriate external user-agent security boundary. Providers may also offer a device flow that avoids a browser callback to the remote CLI.
+For a loopback flow, the browser and callback listener need compatible network placement, or an explicit forwarding arrangement. [RFC 8252, section 7.3](https://www.rfc-editor.org/rfc/rfc8252#section-7.3) describes the loopback redirect mechanism. This is about network location, not a blanket recommendation to authenticate inside an IDE webview: the same RFC requires an appropriate external user-agent security boundary. Providers may also offer a [device flow](https://www.rfc-editor.org/rfc/rfc8628) that avoids a browser callback to the remote CLI.
 
 | Browser process | CLI callback listener | Without forwarding |
 | --- | --- | --- |

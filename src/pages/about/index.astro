@@ -13,10 +13,10 @@ const tools = toolOrder.filter((tool) => STACK.some(({ items }) => items.include
 	<section data-no-reveal aria-labelledby="about-heading">
 		<div class="head"><h1 class="page-title" id="about-heading">About me</h1></div>
 		<div class="bio">
-			<p>I’m {PROFILE.name}. I’m based in San Jose, and I co-founded <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>.</p>
-			<p>I work on the gateway that handles requests from AI agents. I also work on billing, including how we count what each customer uses.</p>
-			<p>One of my projects is Lore. A lot of my notes here come from reading the answers it got wrong and going back through the original chats.</p>
-			<p>I maintain <a href={projectLink('Zypher Agent')} target="_blank" rel="noopener">Zypher Agent</a>, an open-source TypeScript framework for building AI agents.</p>
+			<p>I’m <a href="https://corespeed.io/blog/introducing-corespeed">{PROFILE.name}</a>. I’m based in San Jose, and I co-founded <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>.</p>
+			<p>I work on the gateway that handles requests from AI agents. I also work on billing, including <a href="https://corespeed.io/docs/billing">how we count what each customer uses</a>.</p>
+			<p>One of my projects is <a href={projectLink('Lore')}>Lore</a>. A lot of my notes here come from <a href="/blog/reading-the-source-behind-a-memory/">reading the answers it got wrong and going back through the original chats</a>.</p>
+			<p>I maintain <a href={projectLink('Zypher Agent')} target="_blank" rel="noopener">Zypher Agent</a>, an open-source TypeScript framework for building AI agents. See <a href="https://github.com/corespeed-io/zypher-agent/pull/150">my gateway contribution</a>.</p>
 			<a href="/about/profile/">Full profile ↗</a>
 			<p><b>Tools I use</b></p>
 			<div class="stack">{tools.map((tool) => <span>{tool}</span>)}</div>

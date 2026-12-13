@@ -79,6 +79,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 													</header>
 
 													<p class="summary">{project.blurb}</p>
+												{project.evidence && <p class="project-evidence"><a href={project.evidence.href}>{project.evidence.label}</a></p>}
 
 													<footer class="project-foot">
 														<ul aria-label={`${project.name} technologies`}>
@@ -99,6 +100,8 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 		</main>
 
 		<style>
+			.project-evidence a { text-decoration: underline; text-underline-offset: 0.15em; }
+
 			.page-head {
 				padding-top: clamp(3.5rem, 8vw, 7rem);
 				padding-bottom: clamp(4rem, 9vw, 8rem);
