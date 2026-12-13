@@ -1,51 +1,357 @@
 ---
+import { PORTFOLIO_PROJECTS, projectLink, type PortfolioProjectId } from '../data/portfolio-projects';
 import ArrowUpRight from './ArrowUpRight.astro';
-import { PORTFOLIO_PROJECTS, projectLink } from '../data/portfolio-projects';
 
 interface Props {
 	featured?: boolean;
 }
 
 const { featured = false } = Astro.props;
-const projects = featured ? PORTFOLIO_PROJECTS.slice(0, 3) : PORTFOLIO_PROJECTS;
-const tiles = [
-	{ variant: 'desktop', viewBox: '0 0 300 132' },
-	{ variant: 'mobile', viewBox: '55 -29 190 190' },
-];
-const strokes = Array.from({ length: 13 }, (_, index) => index);
+
+const groups: { title: string; projects: PortfolioProjectId[] }[] = featured
+	? [{ title: 'Selected work', projects: ['lore', 'ios', 'billing', 'fixo'] }]
+	: [
+		{ title: 'At CoreSpeed', projects: ['lore', 'ios', 'billing', 'app-permissions', 'web-release', 'mac-review'] },
+		{ title: 'More projects', projects: ['fixo', 'buildlog', 'zypher', 'ordercue'] },
+		{ title: 'Past work at CoreSpeed', projects: ['deckspeed', 'ai-gateway', 'ag0'] },
+	];
+const projectIds = groups.flatMap(({ projects }) => projects);
+
+const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: string }>> = {
+	'app-permissions': { label: 'Visit CoreSpeed', href: projectLink('CoreSpeed') },
+	fixo: { label: 'Visit Fixo', href: projectLink('Fixo') },
+	buildlog: { label: 'Visit BuildLog', href: projectLink('BuildLog') },
+	zypher: { label: 'Source code', href: projectLink('Zypher Agent', 'repo') },
+};
 ---
 
-<section data-no-reveal aria-labelledby="portfolio-projects-heading">
-	<div class="head">
-		{featured ? <h2 id="portfolio-projects-heading">Selected work</h2> : <h1 class="page-title" id="portfolio-projects-heading">Projects</h1>}
-		{featured && <a href="/projects/">All projects →</a>}
-	</div>
-	<div class="grid">
-		{projects.map(({ name, summary, background, stroke, shape }) => (
-			<a class="portfolio-card" href={projectLink(name)} target="_blank" rel="noopener">
-				{tiles.map(({ variant, viewBox }) => (
-					<svg class={`pic pic-${variant}`} style={{ background }} viewBox={viewBox} aria-hidden="true">
-						<g fill="none" stroke={stroke} stroke-width="1.7">
-							{strokes.map((index) => {
-								const x = 103 + index * 7.8;
-								if (shape === 'ellipse') return <ellipse cx={x} cy="66" rx="27" ry="43" transform={`rotate(${index * 8 - 44} ${x} 66)`} />;
-								if (shape === 'square') return <rect x="112" y="27" width="76" height="76" rx="13" transform={`rotate(${index * 6} 150 66)`} />;
-								return <path d={`M89 ${40 + index * 4}l42 -19 81 26 -42 19z`} />;
-							})}
-						</g>
-					</svg>
-				))}
-				<div class="copy"><div>{name}<ArrowUpRight class="project-arrow" /></div><p>{summary}</p></div>
-			</a>
-		))}
-	</div>
-	<details class="project-details">
-		<summary class="toggle"><span class="notes-open">How these projects work ＋</span><span class="notes-close">Hide project notes −</span></summary>
-		<div class="notes">
-			<div><b>CoreSpeed · Permissions</b><p>A person can give an agent access to Slack. The next decision is which actions to allow for each task.</p><a href="/blog/scoping-permissions-for-an-agent-task/">My notes on Slack permissions <ArrowUpRight /></a></div>
-			<div><b>Fixo · Repair orders</b><p>The shop reviews the estimate before it goes to the customer. The customer can then approve the work and book a time.</p><a href="https://fixo.ink/features/estimates">Estimate review and approval <ArrowUpRight /></a><a href={projectLink('Fixo')} target="_blank" rel="noopener">Visit Fixo <ArrowUpRight /></a></div>
-			<div><b>BuildLog · Release notes</b><p>BuildLog reads your commits, pull requests, and releases. The team can edit the draft before posting it on X, LinkedIn, or Bluesky.</p><a href={projectLink('BuildLog', 'repo')} target="_blank" rel="noopener">View source <ArrowUpRight /></a></div>
-		</div>
-	</details>
-	{!featured && <div class="portfolio-utilities"><a href="/projects/timeline/">Full project timeline <ArrowUpRight /></a></div>}
+<section class:list={['project-showcase', { featured }]} data-no-reveal aria-labelledby="portfolio-projects-heading">
+	{!featured && <h1 id="portfolio-projects-heading">Projects<span aria-hidden="true">.</span></h1>}
+	{groups.map(({ title, projects }) => (
+		<Fragment>
+			<div class="project-group-heading">
+				<h2 id={featured ? 'portfolio-projects-heading' : undefined}>{title}</h2>
+				{featured && <a href="/projects/">All projects →</a>}
+			</div>
+			<div class="project-grid">
+				{projects.map((id) => {
+					const project = PORTFOLIO_PROJECTS[id];
+					return (
+						<button class="portfolio-card project-tile" type="button" aria-haspopup="dialog" aria-controls={`project-${id}`} aria-labelledby={`project-label-${id}`} aria-describedby={`project-summary-${id}`}>
+							<span class="project-art" style={{ background: project.art.background }}>
+								<svg viewBox="0 0 300 144" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={project.art.svg} />
+							</span>
+							<span class="project-copy">
+								<span class="project-name"><span id={`project-label-${id}`}>{project.name}</span><ArrowUpRight /></span>
+								<span class="project-summary" id={`project-summary-${id}`}>{project.summary}</span>
+							</span>
+						</button>
+					);
+				})}
+			</div>
+		</Fragment>
+	))}
+	{!featured && <a class="project-timeline" href="/projects/timeline/">Full project timeline <ArrowUpRight /></a>}
+
+	{projectIds.map((id) => {
+		const project = PORTFOLIO_PROJECTS[id];
+		const related = relatedLinks[id];
+		return (
+			<dialog class="project-dialog" id={`project-${id}`} aria-labelledby={`project-name-${id}`}>
+				<div class="project-art" style={{ background: project.art.background }}>
+					<svg viewBox="0 0 300 144" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={project.art.svg} />
+				</div>
+				<div class="project-detail">
+					<h2 id={`project-name-${id}`}>{project.name}</h2>
+					<p>{project.detail}</p>
+					{project.source && (
+						<div class="project-sources">
+							<a href={project.source.href} target="_blank" rel="noopener">{project.source.label} <ArrowUpRight /></a>
+							{related && <a href={related.href} target="_blank" rel="noopener">{related.label} <ArrowUpRight /></a>}
+						</div>
+					)}
+				</div>
+				<form method="dialog">
+					<button class="project-close" type="submit" aria-label="Close" autofocus>×</button>
+				</form>
+			</dialog>
+		);
+	})}
 </section>
+
+<script>
+	document.querySelector('.project-showcase')?.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element)) return;
+		const trigger = event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+		if (!trigger) return;
+		const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+		if (dialog instanceof HTMLDialogElement) {
+			trigger.focus({ preventScroll: true });
+			dialog.showModal();
+		}
+	});
+</script>
+
+<style>
+	.project-showcase {
+		--project-heading-size: clamp(24px, 3.2vw, 37px);
+		font: 15px/1.5 Arial, sans-serif;
+	}
+
+	.project-showcase h1,
+	.project-showcase h2 {
+		color: var(--ink);
+		font: 600 var(--project-heading-size)/1.1 var(--serif);
+		letter-spacing: -.04em;
+		margin: 0 0 .55em;
+	}
+
+	.project-showcase h1 {
+		font-size: clamp(34px, 5.5vw, 68px);
+		letter-spacing: -.055em;
+	}
+
+	.project-showcase h1 span {
+		color: #f76a31;
+	}
+
+	.project-group-heading {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 10px;
+	}
+
+	.project-grid + .project-group-heading {
+		margin-top: calc(1.5 * var(--project-heading-size));
+		border-top: 1px solid var(--line);
+		padding-top: var(--project-heading-size);
+	}
+
+	.project-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(12px, 1.8vw, 26px);
+	}
+
+	.featured .project-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.project-showcase .project-tile {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		min-width: 0;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: #fffef9;
+		color: var(--ink);
+		text-align: left;
+	}
+
+	.project-showcase .project-tile:hover {
+		border-color: var(--blue);
+		color: var(--ink);
+	}
+
+	.project-tile:focus-visible,
+	.project-dialog .project-close:focus-visible {
+		outline: 3px solid #ff7737;
+		outline-offset: 2px;
+	}
+
+	.project-art {
+		display: block;
+		position: relative;
+		isolation: isolate;
+		width: 100%;
+		aspect-ratio: 2.08;
+		overflow: hidden;
+	}
+
+	.project-art > svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.project-art::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(#17345826 .6px, transparent .9px) 0 0 / 3px 3px;
+		opacity: .38;
+		pointer-events: none;
+	}
+
+	.project-copy {
+		display: block;
+		padding: clamp(12px, 1.5vw, 22px);
+	}
+
+	.project-name {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 4px;
+		font-size: clamp(16px, 1.7vw, 22px);
+		font-weight: 600;
+		letter-spacing: -.035em;
+		line-height: 1.2;
+	}
+
+	.project-name :global(.arrow-up-right) {
+		color: var(--blue);
+	}
+
+	.project-summary,
+	.project-detail p {
+		display: block;
+		margin: 8px 0 0;
+		font-size: clamp(14px, 1.2vw, 17px);
+		line-height: 1.48;
+		color: #43546a;
+		text-wrap: pretty;
+	}
+
+	.project-showcase a {
+		color: var(--blue);
+		font-size: 14px;
+		text-underline-offset: 3px;
+	}
+
+	.project-showcase a:hover,
+	.project-dialog a {
+		text-decoration: underline;
+	}
+
+	.project-timeline {
+		display: inline-block;
+		margin-top: 20px;
+	}
+
+	.project-dialog {
+		box-sizing: border-box;
+		position: fixed;
+		inset: 0;
+		margin: auto;
+		width: min(92%, 510px);
+		max-height: calc(100% - 2rem);
+		overflow: auto;
+		border: 0;
+		border-radius: 10px;
+		padding: 0;
+		font: inherit;
+		background: var(--paper);
+		color: var(--ink);
+		box-shadow: 0 14px 80px #14275335;
+	}
+
+	.project-dialog::backdrop {
+		background: #101f38a6;
+	}
+
+	.project-detail {
+		padding: 24px;
+	}
+
+	.project-detail h2 {
+		margin: 0;
+	}
+
+	.project-sources {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 16px;
+		margin-top: 20px;
+	}
+
+	.project-dialog form {
+		margin: 0;
+	}
+
+	.project-dialog .project-close {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		width: 36px;
+		border: 1px solid #142a4622;
+		border-radius: 50%;
+		padding: 0;
+		background: #fffef9;
+		color: var(--ink);
+		font-size: 22px;
+		line-height: 34px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.project-showcase .project-tile {
+			transition: border-color .2s;
+		}
+
+		.project-art :global(.lift) {
+			transition: transform .32s cubic-bezier(.2, .8, .3, 1);
+			transform-box: fill-box;
+			transform-origin: center;
+		}
+
+		.project-tile:is(:hover, :focus-visible) :global(.lift) {
+			transform: translateY(-6px) rotate(4deg);
+		}
+
+		.project-dialog[open] :global(.lift) {
+			animation: project-pick .45s ease-out;
+		}
+
+		@keyframes project-pick {
+			from { transform: translate(-7px, 5px) rotate(-8deg); }
+		}
+	}
+
+	@media (max-width: 999px) {
+		.featured .project-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 850px) {
+		.project-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 540px) {
+		.project-showcase .project-grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
+		}
+
+		.project-showcase .project-tile {
+			display: grid;
+			grid-template-columns: 33% minmax(0, 1fr);
+			align-items: center;
+		}
+
+		.project-tile .project-art {
+			height: 100%;
+			aspect-ratio: auto;
+		}
+
+		.project-tile .project-art > svg {
+			position: absolute;
+			width: 146%;
+			left: -23%;
+		}
+
+		.project-summary {
+			font-size: 13px;
+			margin-top: 5px;
+		}
+
+		.project-detail {
+			padding: 18px;
+		}
+	}
+</style>
