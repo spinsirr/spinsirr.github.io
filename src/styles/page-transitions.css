@@ -38,8 +38,8 @@
 		pointer-events: none;
 	}
 
-	:root[data-portfolio-switch]::view-transition-group(portfolio-header) {
-		animation: none;
+	:root[data-portfolio-switch] .portfolio-header {
+		view-transition-name: none;
 	}
 
 	:root[data-portfolio-switch]::view-transition-group(nav-indicator) {
