@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '../../components/ArrowUpRight.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { PROFILE, PROJECTS, type Project, type ProjectGroup } from '../../consts';
 
@@ -22,7 +23,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 ---
 
 <SiteLayout {title} {description}>
-		<main id="main-content">
+		<main id="main-content" tabindex="-1">
 			<header class="page-head wrap">
 				<div class="head-meta">
 					<span>Selected Projects</span>
@@ -56,7 +57,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 												<img class="project-image" src={project.image} alt="" loading="lazy" decoding="async" width="1280" height="720" />
 												{project.imageKind === 'project' ? (
 													project.imageSource ? (
-														<a class="image-note" href={project.imageSource} target="_blank" rel="noopener">Project site image ↗</a>
+														<a class="image-note" href={project.imageSource} target="_blank" rel="noopener">Project site image <ArrowUpRight /></a>
 													) : (
 														<span class="image-note">Project image</span>
 													)
@@ -71,7 +72,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 																{project.href ? (
 																	<a href={project.href} target="_blank" rel="noopener">
 																		<span>{project.name}</span>
-																		<span class="title-arrow" aria-hidden="true">↗</span>
+																		<ArrowUpRight class="title-arrow" />
 																	</a>
 																) : project.name}
 															</h3>
@@ -103,7 +104,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 			.project-evidence a { text-decoration: underline; text-underline-offset: 0.15em; }
 
 			.page-head {
-				padding-top: clamp(3.5rem, 8vw, 7rem);
+				padding-top: clamp(2rem, 5vw, 5rem);
 				padding-bottom: clamp(4rem, 9vw, 8rem);
 			}
 			.head-meta {
@@ -134,6 +135,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				margin: 1.8rem 0 0;
 				font-family: var(--font-serif);
 				font-size: clamp(1.2rem, 2vw, 1.55rem);
+				line-height: 1.48;
 				text-wrap: pretty;
 			}
 			.timeline {
@@ -223,6 +225,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				min-width: 0;
 				min-height: 20rem;
 				overflow: hidden;
+				border-radius: 12px;
 				background: #111419;
 				color: #fff;
 			}
@@ -294,7 +297,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				text-decoration: none;
 				color: inherit;
 			}
-			.title-arrow {
+			.project-head :global(.title-arrow) {
 				flex: 0 0 auto;
 				margin-top: 0.05em;
 				font-family: var(--font-mono);
@@ -384,6 +387,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				}
 				.project-card {
 					min-height: 25rem;
+					overflow-wrap: anywhere;
 				}
 				.project-card::before {
 					background: linear-gradient(90deg, rgba(9, 12, 17, 0.94) 0%, rgba(9, 12, 17, 0.69) 100%);

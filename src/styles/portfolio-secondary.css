@@ -1,0 +1,74 @@
+.portfolio-secondary-page {
+	--wrap: 1250px;
+	--font-display: var(--portfolio-serif);
+	--font-serif: var(--portfolio-serif);
+	--font-sans: var(--portfolio-sans);
+}
+
+:root:not([data-theme='dark']) .portfolio-secondary-page {
+	--bg: var(--portfolio-paper);
+	--bg-2: #f0eadf;
+	--fg: var(--portfolio-ink);
+	--fg-2: var(--portfolio-sub);
+	--fg-3: var(--portfolio-sub);
+	--line: var(--portfolio-line);
+	--accent: var(--portfolio-blue);
+	--signal: #bf4a26;
+}
+
+html:has(.portfolio-secondary-page) {
+	background: var(--portfolio-paper);
+}
+
+html[data-theme='dark']:has(.portfolio-secondary-page) {
+	background: var(--bg);
+}
+
+.portfolio-secondary {
+	--gutter: 6.4cqw;
+	--ink: var(--fg);
+	--blue: var(--accent);
+	--line: inherit;
+	--paper: var(--bg);
+	padding: 0;
+	overflow: clip;
+	font: inherit;
+	color-scheme: inherit;
+}
+
+.portfolio-secondary > :is(.portfolio-header, .portfolio-footer) {
+	margin-inline: var(--gutter);
+	font: clamp(13px, 1.4cqw, 17px) var(--portfolio-sans);
+	-webkit-font-smoothing: auto;
+	text-rendering: auto;
+}
+
+.portfolio-secondary .portfolio-footer {
+	font-size: clamp(11px, 1.22cqw, 15px);
+}
+
+.portfolio-secondary main :is(h1, h2, h3) {
+	font-family: var(--portfolio-serif);
+	font-weight: 400;
+	letter-spacing: -.028em;
+}
+
+.portfolio-secondary main h1 {
+	overflow-wrap: break-word;
+}
+
+.portfolio-secondary main h2 {
+	line-height: 1.12;
+}
+
+.portfolio-secondary main:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.portfolio-secondary :is(.archive-page, .series-page, .tag-page, .search-page) {
+	padding-top: clamp(2rem, 5vw, 5rem);
+}
+
+.portfolio-secondary :is(.archive-page, .series-page, .tag-page, .search-page) header .eyebrow {
+	margin-top: 1.8rem;
+}

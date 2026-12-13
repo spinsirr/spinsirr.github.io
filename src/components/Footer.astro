@@ -1,88 +1,55 @@
 ---
-import { NAV, PROFILE } from '../consts';
+import { CONTACT_PATH, NAV, PROFILE, SOCIALS } from '../consts';
+import ArrowUpRight from './ArrowUpRight.astro';
 import SocialLinks from './SocialLinks.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
+interface Props {
+	secondary: boolean;
+}
+
+const { secondary } = Astro.props;
 const year = new Date().getFullYear();
+const x = SOCIALS.find(({ icon }) => icon === 'x')!;
 ---
 
-<footer>
-	<div class="wrap inner">
-		<div class="col">
-			<a class="brand" href="/">{PROFILE.name}<span class="dot">.</span></a>
-			<p class="tag">{PROFILE.role} @ {PROFILE.company} · {PROFILE.location}</p>
+<footer class="portfolio-footer" id={secondary ? undefined : 'contact'}>
+	<small>© {year} {secondary ? PROFILE.fullName : PROFILE.name}</small>
+	<a href={CONTACT_PATH}>{PROFILE.email} <ArrowUpRight /></a>
+	<a href={x.href} target="_blank" rel="noopener">X <ArrowUpRight /></a>
+	<a href="/rss.xml">RSS <ArrowUpRight /></a>
+	{secondary && (
+		<div class="footer-tools">
+			<div>
+				<a href="/">{PROFILE.name}<span>.</span></a>
+				<p>{PROFILE.role} @ {PROFILE.company} · {PROFILE.location}</p>
+			</div>
+			<nav aria-label="Footer">
+				{NAV.map(({ href, label }) => <a href={href === '/' ? href : `${href}/`}>{label}</a>)}
+			</nav>
+			<SocialLinks />
+			<div class="footer-controls">
+				<button class="cmdk-trigger" data-cmdk-open type="button" aria-label="Open command menu (⌘K)" aria-controls="cmdk" aria-expanded="false">⌘K</button>
+				<ThemeToggle />
+			</div>
+			<small class="footer-attribution"><a href="/llms.txt">llms.txt</a> · Built with Astro</small>
 		</div>
-
-		<nav class="nav" aria-label="Footer">
-			{NAV.map((item) => <a href={item.href}>{item.label}</a>)}
-		</nav>
-
-		<SocialLinks />
-	</div>
-
-	<div class="wrap base">
-		<span>© {year} {PROFILE.fullName}</span>
-		<span><a href="/llms.txt">llms.txt</a> · Built with Astro</span>
-	</div>
+	)}
 </footer>
 
 <style>
-	footer {
-		margin-top: 2rem;
-		border-top: 1px solid var(--line);
-	}
-	.inner {
+	.footer-tools {
+		flex: 0 0 100%;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.5rem;
-		padding-block: 2.5rem 1.5rem;
-	}
-	.brand {
-		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: 1.05rem;
-	}
-	.brand .dot {
-		color: var(--accent);
-	}
-	.tag {
-		margin: 0.5rem 0 0;
-		font-family: var(--font-mono);
-		font-size: 0.76rem;
-		color: var(--fg-3);
-	}
-	.base a {
-		color: var(--fg-2);
-		text-decoration: underline;
-		text-underline-offset: 0.18em;
-	}
-	.base a:hover {
-		color: var(--accent);
-	}
-	.nav {
-		display: flex;
-		gap: 1.4rem;
-		font-family: var(--font-mono);
-		font-size: 0.76rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-	.nav a {
-		color: var(--fg-2);
-	}
-	.nav a:hover {
-		color: var(--accent);
-	}
-	.base {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.5rem;
-		padding-block: 1.25rem;
+		gap: 1rem;
+		padding-top: 1rem;
 		border-top: 1px solid var(--line);
-		font-family: var(--font-mono);
-		font-size: 0.74rem;
-		color: var(--fg-3);
 	}
+	.footer-tools p { margin: .25rem 0 0; }
+	.footer-tools nav { flex-wrap: wrap; }
+	.footer-controls { display: flex; gap: .4rem; }
+	.footer-attribution { flex: 0 0 100%; }
 </style>

@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '../components/ArrowUpRight.astro';
 import PortfolioMountains from '../components/PortfolioMountains.astro';
 import PortfolioProjects from '../components/PortfolioProjects.astro';
 import PortfolioWriting from '../components/PortfolioWriting.astro';
@@ -15,8 +16,8 @@ const socialLinks = SOCIALS.filter(({ icon }) => icon === 'github' || icon === '
 		<h1>{PROFILE.name}<span>.</span></h1>
 		<p class="intro">I’m an engineer and <a href="https://corespeed.io/blog/introducing-corespeed">cofounder</a> at <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>. I work on app permissions and billing. Lately I’ve been testing how well AI agents remember old conversations.</p>
 		<div class="links">
-			<a href={CONTACT_PATH}>Get in touch <span aria-hidden="true">↗</span></a>
-			{socialLinks.map(({ href, name }) => <a href={href} target="_blank" rel="noopener">{name} <span aria-hidden="true">↗</span></a>)}
+			<a href={CONTACT_PATH}>Get in touch <ArrowUpRight /></a>
+			{socialLinks.map(({ href, name }) => <a href={href} target="_blank" rel="noopener">{name} <ArrowUpRight /></a>)}
 		</div>
 	</div>
 	<PortfolioProjects featured />
@@ -25,7 +26,7 @@ const socialLinks = SOCIALS.filter(({ icon }) => icon === 'github' || icon === '
 			<div class="tiny">Lore &nbsp; / &nbsp; Memory research</div>
 			<h2 id="story-heading">What we learned from 41 wrong answers</h2>
 			<p>In <a href="https://corespeed.io/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval">35 of those cases</a>, the model already had the chat it needed. We tried giving it more context, switching models, and rewriting the instructions.</p>
-			<a href="/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval/">What we changed <span aria-hidden="true">↗</span></a>
+			<a href="/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval/">What we changed <ArrowUpRight /></a>
 		</div>
 		<div class="plot">
 			<div class="plot-label"><a href="https://corespeed.io/bench/memory">LongMemEval-S · 500 questions</a></div>
