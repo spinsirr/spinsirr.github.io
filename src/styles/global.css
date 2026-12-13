@@ -154,8 +154,9 @@ blockquote {
 }
 
 ::selection {
-	background: var(--accent);
-	color: var(--on-accent);
+	/* WebKit dims fully opaque selection backgrounds over dark surfaces. */
+	background-color: #ffd3a8fe;
+	color: var(--portfolio-ink);
 }
 
 :focus-visible {
