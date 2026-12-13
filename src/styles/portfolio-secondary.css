@@ -85,4 +85,16 @@ html[data-theme='dark']:has(.portfolio-secondary-page) {
 	.portfolio-secondary main:has(.article-shell) .wrap {
 		--gutter: 2rem;
 	}
+
+	.portfolio-secondary :is(.article-top.wrap, .article-shell.wrap) {
+		max-width: none;
+		padding-inline: 0;
+		margin-inline: var(--portfolio-edge);
+		width: auto;
+	}
+
+	.portfolio-secondary .article-shell {
+		grid-template-columns: minmax(0, 800px) 220px;
+		justify-content: space-between;
+	}
 }
