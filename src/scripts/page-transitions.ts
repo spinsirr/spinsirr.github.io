@@ -27,7 +27,15 @@ function nameSharedElements(otherUrl: string | null | undefined, transition: Vie
 	}
 	if (here === '/blog' || here === '/') {
 		const slug = there.match(/^\/blog\/([^/]+)$/)?.[1];
-		if (slug) name(document.querySelector(`[data-article-link="${CSS.escape(slug)}"]:not([hidden]) [data-shared-title]`), 'article-title');
+		if (slug) {
+			const row = document.querySelector<HTMLElement>(`[data-article-link="${CSS.escape(slug)}"]:not([hidden])`);
+			if (row) {
+				if (entering && here === '/blog' && location.hash === `#${row.id}` && navigation?.activation?.navigationType !== 'traverse') {
+					row.scrollIntoView({ behavior: 'instant' });
+				}
+				name(row.querySelector('[data-shared-title]'), 'article-title');
+			}
+		}
 	} else if (there === '/blog' || there === '/') {
 		name(document.querySelector('[data-article-heading]'), 'article-title');
 	}
