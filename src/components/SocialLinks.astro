@@ -3,10 +3,11 @@ import { SOCIALS, type SocialIcon } from '../consts';
 
 interface Props {
 	includeEmail?: boolean;
+	includeX?: boolean;
 }
 
-const { includeEmail = true } = Astro.props;
-const socials = includeEmail ? SOCIALS : SOCIALS.filter((social) => social.icon !== 'email');
+const { includeEmail = true, includeX = true } = Astro.props;
+const socials = SOCIALS.filter(({ icon }) => (includeEmail || icon !== 'email') && (includeX || icon !== 'x'));
 
 // Icon paths (16x16 viewBox, currentColor).
 const ICONS: Record<SocialIcon, string> = {
@@ -21,6 +22,7 @@ const ICONS: Record<SocialIcon, string> = {
 ---
 
 <div class="socials">
+	<slot />
 	{
 		socials.map((s) => (
 			<a href={s.href} target={s.icon === 'email' ? undefined : '_blank'} rel="noopener" aria-label={s.name}>

@@ -186,7 +186,7 @@ const blogLd = {
 				display: grid;
 				grid-template-columns: 1fr 1fr;
 				gap: 3rem;
-				margin-top: 5rem;
+				margin-top: 3.5rem;
 				padding-top: 1rem;
 				border-top: 1px solid var(--fg);
 			}
@@ -194,7 +194,7 @@ const blogLd = {
 			.post-nav span { font-family: var(--font-mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-3); }
 			.post-nav strong { font-family: var(--font-display); font-size: 1.1rem; max-width: 30ch; }
 			.post-nav .next { text-align: right; align-items: end; }
-			.related { max-width: 1040px; padding-top: 5rem; padding-bottom: 6rem; }
+			.related { max-width: 1040px; padding-block: 3rem 4rem; }
 			.related h2 { font-size: 1.4rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--fg); }
 			.related ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 			.related li { padding-top: 0.8rem; font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
@@ -207,6 +207,12 @@ const blogLd = {
 				.toc-rail { display: none; }
 			}
 			@media (max-width: 700px) {
+				.post-nav.wrap {
+					gap: 1rem;
+					margin-inline: var(--gutter);
+					width: auto;
+					padding-inline: 0;
+				}
 				.related ul { grid-template-columns: 1fr; gap: 0; }
 				.related li { border-bottom: 1px solid var(--line); padding: 0.9rem 0; }
 			}
