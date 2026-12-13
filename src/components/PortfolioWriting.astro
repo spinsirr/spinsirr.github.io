@@ -55,7 +55,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 		const rows = [...results.querySelectorAll<HTMLAnchorElement>('[data-article-link]')];
 		const url = new URL(location.href);
 		const savedTopic = url.searchParams.get('topic');
-	let topic = buttons.find((button) => button.dataset.writingTopic === savedTopic)?.dataset.writingTopic ?? 'all';
+		let topic = buttons.find((button) => button.dataset.writingTopic === savedTopic)?.dataset.writingTopic ?? 'all';
 		input.value = url.searchParams.get('q') ?? '';
 		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 		let animation: Animation | undefined;
@@ -94,5 +94,26 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 		}
 		input.addEventListener('input', () => update(true, false));
 		update(false, false);
+
+		document.addEventListener('click', (event) => {
+			if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+			const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
+			if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+			const writingKeyboardRow = event.detail === 0 && link.matches('[data-article-link]') ? link.id : null;
+			// A pointer click can keep the keyboard ring when the link already has focus.
+			if (event.detail > 0 && link.matches('[data-article-link]:focus-visible')) link.blur();
+			if (writingKeyboardRow || history.state?.writingKeyboardRow) {
+				history.replaceState({ ...history.state, writingKeyboardRow }, '');
+			}
+		});
+
+		window.addEventListener('pageshow', (event) => {
+			const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+			if (!event.persisted && navigation?.type !== 'back_forward') return;
+			requestAnimationFrame(() => {
+				const rowId: unknown = history.state?.writingKeyboardRow;
+				rows.find((row) => row.id === rowId && !row.hidden)?.focus({ preventScroll: true });
+			});
+		});
 	}
 </script>
