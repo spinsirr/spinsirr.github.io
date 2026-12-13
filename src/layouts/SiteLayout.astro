@@ -8,8 +8,8 @@ import '../styles/page-transitions.css';
 import '../styles/portfolio.css';
 import '../styles/portfolio-secondary.css';
 
-type Props = ComponentProps<typeof BaseHead> & { primary?: boolean };
-const { primary = false, ...head } = Astro.props;
+type Props = ComponentProps<typeof BaseHead> & { primary?: boolean; headerTools?: boolean };
+const { primary = false, headerTools = false, ...head } = Astro.props;
 ---
 
 <!doctype html>
@@ -17,12 +17,25 @@ const { primary = false, ...head } = Astro.props;
 	<head>
 		<BaseHead {...head} />
 		<slot name="head" />
-		<script>import '../scripts/page-transitions';</script>
+		<script>
+			import '../scripts/page-transitions';
+
+			if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+				const observer = new IntersectionObserver((entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						entry.target.classList.add('is-in');
+						observer.unobserve(entry.target);
+					}
+				}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+				document.querySelectorAll('main section:not([data-no-reveal])').forEach((section) => observer.observe(section));
+			}
+		</script>
 	</head>
 	<body class={primary ? 'portfolio-primary-page' : 'portfolio-secondary-page'}>
 		<div class="portfolio-stage">
 			<div class:list={['portfolio', primary ? 'portfolio-primary' : 'portfolio-secondary']}>
-				<PortfolioHeader />
+				<PortfolioHeader {headerTools} />
 				<slot />
 				<Footer secondary={!primary} />
 			</div>

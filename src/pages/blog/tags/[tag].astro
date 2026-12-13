@@ -17,7 +17,7 @@ const title = `${tag.name} | Spencer Zhao`;
 const description = `${posts.length} piece${posts.length === 1 ? '' : 's'} filed under ${tag.name}.`;
 ---
 
-<SiteLayout {title} {description}>
+<SiteLayout {title} {description} headerTools>
 		<main id="main-content" tabindex="-1" class="wrap tag-page">
 			<header><a href="/blog/">← Writing</a><p class="eyebrow">Tag</p><h1>#{tag.name}</h1><p>{description}</p></header>
 			<div class="posts">{posts.map((post) => <PostCard {post} />)}</div>

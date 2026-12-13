@@ -2,7 +2,6 @@
 import { CONTACT_PATH, NAV, PROFILE, SOCIALS } from '../consts';
 import ArrowUpRight from './ArrowUpRight.astro';
 import SocialLinks from './SocialLinks.astro';
-import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
 	secondary: boolean;
@@ -28,10 +27,6 @@ const x = SOCIALS.find(({ icon }) => icon === 'x')!;
 				{NAV.map(({ href, label }) => <a href={href === '/' ? href : `${href}/`}>{label}</a>)}
 			</nav>
 			<SocialLinks />
-			<div class="footer-controls">
-				<button class="cmdk-trigger" data-cmdk-open type="button" aria-label="Open command menu (⌘K)" aria-controls="cmdk" aria-expanded="false">⌘K</button>
-				<ThemeToggle />
-			</div>
 			<small class="footer-attribution"><a href="/llms.txt">llms.txt</a> · Built with Astro</small>
 		</div>
 	)}
@@ -50,6 +45,5 @@ const x = SOCIALS.find(({ icon }) => icon === 'x')!;
 	}
 	.footer-tools p { margin: .25rem 0 0; }
 	.footer-tools nav { flex-wrap: wrap; }
-	.footer-controls { display: flex; gap: .4rem; }
 	.footer-attribution { flex: 0 0 100%; }
 </style>

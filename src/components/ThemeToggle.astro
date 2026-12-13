@@ -25,38 +25,4 @@
 		syncThemeColor();
 	});
 
-	if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-		const counted = new WeakSet<Element>();
-		const countUp = (el: Element) => {
-			if (counted.has(el)) return;
-			const m = (el.textContent || '').trim().match(/^(\d[\d,]*)(\+?)$/);
-			if (!m) return;
-			const target = parseInt(m[1].replace(/,/g, ''), 10);
-			if (target >= 1900 && target <= 2100) return;
-			counted.add(el);
-			const suffix = m[2] || '';
-			const dur = 900;
-			const t0 = performance.now();
-			const tick = (now: number) => {
-				const p = Math.min((now - t0) / dur, 1);
-				const eased = 1 - Math.pow(1 - p, 3);
-				el.textContent = Math.round(target * eased).toLocaleString() + suffix;
-				if (p < 1) requestAnimationFrame(tick);
-			};
-			requestAnimationFrame(tick);
-		};
-
-		const io = new IntersectionObserver(
-			(entries) => {
-				for (const e of entries) {
-					if (!e.isIntersecting) continue;
-					e.target.classList.add('is-in');
-					e.target.querySelectorAll('.stats .num, .nums .nv').forEach(countUp);
-					io.unobserve(e.target);
-				}
-			},
-			{ threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
-		);
-		document.querySelectorAll('main section:not([data-no-reveal])').forEach((s) => io.observe(s));
-	}
 </script>
