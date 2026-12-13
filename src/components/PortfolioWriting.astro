@@ -118,7 +118,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 					{ transform: 'none' },
 				], timing);
 				labelMotion = button.animate([{ color: 'var(--ink)' }, { color: 'var(--ink)', offset: .55 }, { color: 'white' }], { duration: timing.duration });
-				const offset = index > previous ? 14 : -14;
+				const offset = index > previous ? -14 : 14;
 				resultsMotion = results.animate([{ opacity: .58, translate: `${offset}px 0` }, { opacity: 1, translate: 'none' }], timing);
 			});
 		}
