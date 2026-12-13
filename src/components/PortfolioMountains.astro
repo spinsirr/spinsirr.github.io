@@ -53,12 +53,15 @@ const hills = ridges.map((heights, ridge) => {
 			<circle cx="1" cy="1" r=".65" fill="#faf8f1" opacity=".43" />
 		</pattern>
 		<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch" /></filter>
+		<pattern id="paper-grain" width="75" height="75" patternUnits="userSpaceOnUse">
+			<rect width="75" height="75" filter="url(#grain)" />
+		</pattern>
 	</defs>
 	<circle class="sunrise" fill="url(#sun)" cx="472" cy="176" r="100"/>
 	<g fill="#faf8f1"><path d="M247 178h200l-64 4h-98zM514 140h147l-105 4h-67zM319 204h173l-108 5zM478 210h190v7H505z"/></g>
 	<g fill="none" stroke="#172f56" stroke-width="2.5" stroke-linecap="round"><path d="M249 124q10-2 17 6 4-11 17-13M212 154q7-2 12 3 4-7 12-8M300 98q5-1 10 4 4-7 10-7"/></g>
 	<g>{hills.map(({ color, path }) => <path fill={color} d={path} />)}</g>
 	<path fill="url(#dots)" d="M0 300 720 224V505H0z"/>
-	<path filter="url(#grain)" opacity=".115" style="mix-blend-mode:multiply" d="M0 3H720V505H0z"/>
+	<path fill="url(#paper-grain)" opacity=".115" style="mix-blend-mode:multiply" d="M0 3H720V505H0z"/>
 	<path fill="url(#fade)" d="M0 0H720V505H0z"/>
 </svg>
