@@ -31,44 +31,28 @@
 	}
 
 	:root[data-portfolio-switch] {
-		--portfolio-switch-duration: 380ms;
-		--portfolio-switch-easing: cubic-bezier(.25, .1, .25, 1);
+		view-transition-name: none;
 	}
 
-	:root[data-portfolio-switch]::view-transition-group(nav-indicator),
-	:root[data-portfolio-switch]::view-transition-group(project-0),
-	:root[data-portfolio-switch]::view-transition-group(project-1),
-	:root[data-portfolio-switch]::view-transition-group(project-2),
-	::view-transition-old(portfolio-page),
-	::view-transition-new(portfolio-page) {
-		animation-duration: var(--portfolio-switch-duration);
-		animation-timing-function: var(--portfolio-switch-easing);
+	:root[data-portfolio-switch]::view-transition {
+		pointer-events: none;
 	}
 
-	::view-transition-group(portfolio-page) {
-		animation-name: none;
+	:root[data-portfolio-switch]::view-transition-group(portfolio-header) {
+		animation: none;
 	}
 
-	::view-transition-old(portfolio-page),
-	::view-transition-new(portfolio-page) {
-		mix-blend-mode: normal;
+	:root[data-portfolio-switch]::view-transition-group(nav-indicator) {
+		animation-duration: 210ms;
 	}
 
-	::view-transition-old(portfolio-page) {
-		animation-name: portfolio-page-out;
+	:root[data-portfolio-switch='entering'] .portfolio-primary main {
+		animation: portfolio-page-in 140ms ease-out both;
 	}
-
-	::view-transition-new(portfolio-page) {
-		animation-name: portfolio-page-in;
-	}
-}
-
-@keyframes portfolio-page-out {
-	to { opacity: 0; translate: calc(-18px * var(--portfolio-direction)) 0; }
 }
 
 @keyframes portfolio-page-in {
-	from { opacity: 0; translate: calc(18px * var(--portfolio-direction)) 0; }
+	from { opacity: .86; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -21,8 +21,8 @@ const strokes = Array.from({ length: 13 }, (_, index) => index);
 		{featured && <a href="/projects/">All projects →</a>}
 	</div>
 	<div class="grid">
-		{projects.map(({ name, summary, background, stroke, shape }, index) => (
-			<a class="portfolio-card" href={projectLink(name)} data-shared-project={index < 3 ? index : undefined} target="_blank" rel="noopener">
+		{projects.map(({ name, summary, background, stroke, shape }) => (
+			<a class="portfolio-card" href={projectLink(name)} target="_blank" rel="noopener">
 				{tiles.map(({ variant, viewBox }) => (
 					<svg class={`pic pic-${variant}`} style={{ background }} viewBox={viewBox} aria-hidden="true">
 						<g fill="none" stroke={stroke} stroke-width="1.7">

@@ -11,9 +11,7 @@ function nameSharedElements(otherUrl: string | null | undefined, transition: Vie
 	if (other.origin !== location.origin) return;
 	const here = location.pathname.replace(/\/$/, '') || '/';
 	const there = other.pathname.replace(/\/$/, '') || '/';
-	const hereIndex = NAV.findIndex(({ href }) => href === here);
-	const thereIndex = NAV.findIndex(({ href }) => href === there);
-	const switchingTabs = hereIndex >= 0 && thereIndex >= 0 && hereIndex !== thereIndex;
+	const switchingTabs = here !== there && NAV.some(({ href }) => href === here) && NAV.some(({ href }) => href === there);
 	const named: HTMLElement[] = [];
 	const name = (element: HTMLElement | null, value: string) => {
 		if (!element) return;
@@ -22,16 +20,7 @@ function nameSharedElements(otherUrl: string | null | undefined, transition: Vie
 	};
 
 	if (switchingTabs) {
-		const direction = Math.sign(thereIndex - hereIndex) * (entering ? -1 : 1);
-		document.documentElement.style.setProperty('--portfolio-direction', String(direction));
-		document.documentElement.dataset.portfolioSwitch = '';
-		name(document.querySelector('.portfolio main'), 'portfolio-page');
-	}
-
-	if ((here === '/' && there === '/projects') || (here === '/projects' && there === '/')) {
-		for (const card of document.querySelectorAll<HTMLElement>('[data-shared-project]')) {
-			name(card, `project-${card.dataset.sharedProject}`);
-		}
+		document.documentElement.dataset.portfolioSwitch = entering ? 'entering' : 'leaving';
 	}
 	if ((here === '/blog' && there === '/search') || (here === '/search' && there === '/blog')) {
 		name(document.querySelector('[data-shared-search]'), 'writing-search');
@@ -45,10 +34,7 @@ function nameSharedElements(otherUrl: string | null | undefined, transition: Vie
 
 	const clear = () => {
 		named.forEach((element) => element.style.removeProperty('view-transition-name'));
-		if (switchingTabs) {
-			document.documentElement.style.removeProperty('--portfolio-direction');
-			delete document.documentElement.dataset.portfolioSwitch;
-		}
+		if (switchingTabs) delete document.documentElement.dataset.portfolioSwitch;
 		clearSharedElements = undefined;
 	};
 	clearSharedElements = clear;
