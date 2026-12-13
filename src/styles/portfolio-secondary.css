@@ -86,7 +86,7 @@ html[data-theme='dark']:has(.portfolio-secondary-page) {
 		--gutter: 2rem;
 	}
 
-	.portfolio-secondary :is(.article-top.wrap, .article-shell.wrap) {
+	.portfolio-secondary :is(.article-top.wrap, .article-shell.wrap, .post-nav.wrap, .related.wrap) {
 		max-width: none;
 		padding-inline: 0;
 		margin-inline: var(--portfolio-edge);

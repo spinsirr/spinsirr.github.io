@@ -37,7 +37,7 @@ const { primary = false, headerTools = false, ...head } = Astro.props;
 			<div class:list={['portfolio', primary ? 'portfolio-primary' : 'portfolio-secondary']}>
 				<PortfolioHeader {headerTools} />
 				<slot />
-				<Footer secondary={!primary} />
+				<Footer secondary={!primary} article={head.type === 'article'} />
 			</div>
 		</div>
 		<CommandPalette />
