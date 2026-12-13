@@ -18,6 +18,7 @@
 	--accent: #2438ff; /* electric blue — the one bold accent */
 	--signal: var(--accent);
 	--on-accent: #ffffff;
+	--selection-orange: #ff5023;
 
 	/* Back-compat aliases so older component styles inherit the new palette. */
 	--border: var(--line);
@@ -154,9 +155,10 @@ blockquote {
 }
 
 ::selection {
+	background-color: #ff5023;
 	/* WebKit dims fully opaque selection backgrounds over dark surfaces. */
-	background-color: #ffd3a8fe;
-	color: var(--portfolio-ink);
+	background-color: color-mix(in srgb, var(--selection-orange) 99.9%, transparent);
+	color: #102644;
 }
 
 :focus-visible {
