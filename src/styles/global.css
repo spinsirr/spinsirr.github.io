@@ -154,8 +154,8 @@ blockquote {
 }
 
 ::selection {
-	background: var(--accent);
-	color: var(--on-accent);
+	background-color: #ffd3a8;
+	color: var(--portfolio-ink);
 }
 
 :focus-visible {
