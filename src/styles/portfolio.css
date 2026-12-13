@@ -80,6 +80,7 @@ body.portfolio-primary-page {
 }
 
 .portfolio {
+	--portfolio-limit: 1440px;
 	--ink: var(--portfolio-ink);
 	--blue: var(--portfolio-blue);
 	--line: var(--portfolio-line);
@@ -757,6 +758,7 @@ body.portfolio-primary-page {
 	}
 
 	.portfolio {
+		--portfolio-edge: max(6.4cqw, (100cqw - var(--portfolio-limit)) / 2);
 		min-height: 100svh;
 		display: flex;
 		flex-direction: column;
@@ -764,13 +766,20 @@ body.portfolio-primary-page {
 		border-radius: 0;
 	}
 
+	.portfolio-primary {
+		padding-inline: var(--portfolio-edge);
+	}
+
 	.portfolio > main {
 		flex: 1;
 	}
 
 	.portfolio-primary .hero {
-		min-height: min(39cqw, 700px);
-		padding-block: clamp(92px, 6.7cqw, 160px);
+		--hero-bleed: min(6.4cqw, (var(--portfolio-limit) - 100%) / 2);
+		min-height: min(39cqw, var(--portfolio-limit) * .39);
+		margin-inline: calc(-1 * var(--hero-bleed));
+		padding-inline: var(--hero-bleed);
+		padding-block: clamp(92px, 6.7cqw, var(--portfolio-limit) * .067);
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
