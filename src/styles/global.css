@@ -154,7 +154,8 @@ blockquote {
 }
 
 ::selection {
-	background-color: #ffd3a8;
+	/* WebKit dims fully opaque selection backgrounds over dark surfaces. */
+	background-color: #ffd3a8fe;
 	color: var(--portfolio-ink);
 }
 
