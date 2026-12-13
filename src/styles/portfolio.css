@@ -99,12 +99,12 @@ body.portfolio-primary-page {
 	color-scheme: light;
 }
 
-.portfolio-header, .portfolio-header nav, .portfolio .links, .portfolio .row, .portfolio-footer, .portfolio-header .brand {
+.portfolio-header, .portfolio-header nav, .portfolio .links, .portfolio .row, .portfolio .head, .portfolio-footer, .portfolio-header .brand {
 	display: flex;
 	align-items: center;
 }
 
-.portfolio-header, .portfolio-footer {
+.portfolio-header, .portfolio .head, .portfolio-footer {
 	justify-content: space-between;
 }
 
@@ -218,7 +218,7 @@ body.portfolio-primary-page {
 	color: #344860;
 }
 
-.portfolio .intro a, .portfolio .links a, .portfolio-footer a, .portfolio .bio a {
+.portfolio .intro a, .portfolio .links a, .portfolio .head a, .portfolio-footer a, .portfolio .bio a {
 	color: var(--blue);
 }
 
@@ -240,7 +240,7 @@ body.portfolio-primary-page {
 	border-radius: 2em;
 }
 
-.portfolio .links a:hover, .portfolio-footer a:hover {
+.portfolio .links a:hover, .portfolio-footer a:hover, .portfolio .head a:hover {
 	text-decoration: underline;
 }
 
@@ -251,6 +251,14 @@ body.portfolio-primary-page {
 .portfolio-primary section {
 	border-top: 1px solid var(--line);
 	padding: 3.7em 0;
+}
+
+.portfolio .head {
+	margin-bottom: 1.6em;
+}
+
+.portfolio .head a {
+	font-size: .9em;
 }
 
 .portfolio-primary h2, .portfolio .page-title {
@@ -378,6 +386,9 @@ body.portfolio-primary-page {
 	}
 	.portfolio-primary section {
 		padding: 2.35em 0;
+	}
+	.portfolio .head {
+		margin-bottom: 1.2em;
 	}
 	.portfolio-primary h2, .portfolio .page-title {
 		font-size: clamp(25px,7.6cqw,36px);
@@ -649,6 +660,10 @@ body.portfolio-primary-page {
 
 	.portfolio-primary section {
 		padding-block: 2.7em;
+	}
+
+	.portfolio-primary .head h2 {
+		font-size: 2.2em;
 	}
 
 	.portfolio .story {
