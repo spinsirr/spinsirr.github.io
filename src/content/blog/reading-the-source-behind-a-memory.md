@@ -14,7 +14,7 @@ We had [already measured what fact extraction loses](/blog/why-we-do-not-extract
 
 ## The query was too strict
 
-The raw search passed the question to PostgreSQL's `websearch_to_tsquery`. A chunk had to contain every content word. Only 85 questions found any raw evidence. Restricting search to the sessions behind the Memory hits did not change that.
+The raw search passed the question to PostgreSQL's [`websearch_to_tsquery`](https://www.postgresql.org/docs/current/textsearch-controls.html#TEXTSEARCH-PARSING-QUERIES). A chunk had to contain every content word. [Only 85 questions found any raw evidence](https://corespeed.io/blog/memory-that-keeps-its-receipts). Restricting search to the sessions behind the Memory hits did not change that.
 
 We relaxed the query to accept any distinctive keyword, then tried adding one neighboring chunk on each side. We also tried reading the source sessions directly, without searching inside them.
 

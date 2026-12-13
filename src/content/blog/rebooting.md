@@ -7,10 +7,10 @@ tags: ['Meta', 'Astro']
 ---
 
 This is a reboot. The old version of this site was a student blog full of JavaScript
-tutorials and LeetCode write-ups. They were useful when I wrote them, but the site stopped
+tutorials and [LeetCode write-ups](https://github.com/spinsirr/spinsirr.github.io/blob/7b463cd3d6cd6db26ed974f96a04830b11039da5/source/_posts/lc84_1.md). They were useful when I wrote them, but the site stopped
 reflecting what I actually work on.
 
-These days I'm a cofounder and engineer at CoreSpeed. I work on connectors, memory,
+These days I'm a [cofounder](https://corespeed.io/blog/introducing-corespeed) and engineer at CoreSpeed. I work on connectors, memory,
 gateways, billing, and product systems for cloud agents. I rebuilt this place to match:
 a clean home for my projects, the stack I use, and notes grounded in the work.
 

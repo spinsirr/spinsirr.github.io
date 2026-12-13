@@ -20,7 +20,7 @@ The short version: none of them came from retrieval. Retrieval recall was 0.99 o
 
 ![The tuning ladder: 80.0 baseline, 85.2 after evidence budget, 91.8 after reader generation, 94.2 after reader instructions, with a 93.8 label-free floor](/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval/fig-ladder.png)
 
-*Figure 1. The full ladder. Retrieval recall@10 stayed 0.99 at every step.*
+*Figure 1. The [full tuning ladder](https://corespeed.io/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval). Retrieval recall@10 stayed 0.99 at every step.*
 
 
 <figure class="post-sketch">
@@ -82,7 +82,7 @@ We also built the write-time extraction profile several competing systems use as
 
 ![Accuracy versus reader tokens per question: fact extraction at 2.8k tokens scores 87.8, top-5 full sessions at 14k scores 90.2, top-10 at 28k scores 94.2, chunk compression at 13k scores 84.6 and is dominated](/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval/fig-frontier.png)
 
-*Figure 3. The efficiency frontier. The gray point is chunk compression: same token cost as top-5 full sessions, 5.6 points worse.*
+*Figure 3. The [published cost and accuracy comparison](https://corespeed.io/bench/memory#budgets). The gray point is chunk compression: same token cost as top-5 full sessions, 5.6 points worse.*
 
 ## Scope
 

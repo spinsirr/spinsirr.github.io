@@ -45,7 +45,7 @@ We kept the retrieval algorithm, reader, and judging protocol fixed across the c
 | Original sessions, top 10 | **94.2%** | ~28k tokens | 98.98% |
 | Extracted fact sheets, top 10 | **87.8%** | ~2.8k tokens | 98.69% |
 
-The reader consumed about one tenth as much text. It answered 32 fewer of the 500 questions correctly. Yet recall@10 moved by only 0.29 points.
+The reader consumed about one tenth as much text. It answered 32 fewer of the 500 questions correctly. Yet recall@10 moved by only 0.29 points. The [published benchmark](https://corespeed.io/bench/memory) shows the token and accuracy comparison.
 
 ## Why the retrieval score barely moved
 
