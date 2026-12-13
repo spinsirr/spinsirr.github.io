@@ -35,7 +35,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 			return (
 				<a class="row" id={`writing-${post.id}`} href={`/blog/${post.id}/`} data-article-link={post.id} data-topic={preview?.topic ?? 'engineering'} data-article-text={`${date} ${preview?.title ?? ''} ${preview?.summary ?? ''} ${post.id} ${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}>
 					<time datetime={post.data.pubDate.toISOString()}>{date}</time>
-					<div><b data-shared-title>{preview?.title ?? post.data.title}</b><p>{preview?.summary ?? post.data.description}</p></div>
+					<div><b>{preview?.title ?? post.data.title}</b><p>{preview?.summary ?? post.data.description}</p></div>
 					<ArrowUpRight />
 				</a>
 			);

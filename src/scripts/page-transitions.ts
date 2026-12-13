@@ -1,7 +1,7 @@
 import { NAV } from '../consts';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const navigation = (window as Window & { navigation?: { activation: NavigationActivation | null } }).navigation;
+const navigation = window.navigation;
 let clearSharedElements: (() => void) | undefined;
 
 function nameSharedElements(otherUrl: string | null | undefined, transition: ViewTransition, entering: boolean) {
@@ -21,31 +21,17 @@ function nameSharedElements(otherUrl: string | null | undefined, transition: Vie
 		named.push(element);
 	};
 
-	if (switchingTabs) {
-		document.documentElement.dataset.portfolioSwitch = entering ? 'entering' : 'leaving';
-		name(document.querySelector('.nav-indicator'), 'nav-indicator');
+	const fromArticle = (here === '/blog' || here === '/') && /^\/blog\/(?!archive$)[^/]+$/.test(there);
+	if (entering && (switchingTabs || fromArticle || document.querySelector('[data-article-heading]'))) {
+		document.documentElement.dataset.pageIn = '';
 	}
+	if (switchingTabs) name(document.querySelector('.nav-indicator'), 'nav-indicator');
 	if ((here === '/blog' && there === '/search') || (here === '/search' && there === '/blog')) {
 		name(document.querySelector('[data-shared-search]'), 'writing-search');
-	}
-	if (here === '/blog' || here === '/') {
-		const slug = there.match(/^\/blog\/([^/]+)$/)?.[1];
-		if (slug) {
-			const row = document.querySelector<HTMLElement>(`[data-article-link="${CSS.escape(slug)}"]:not([hidden])`);
-			if (row) {
-				if (entering && here === '/blog' && location.hash === `#${row.id}` && navigation?.activation?.navigationType !== 'traverse') {
-					row.scrollIntoView({ behavior: 'instant' });
-				}
-				name(row.querySelector('[data-shared-title]'), 'article-title');
-			}
-		}
-	} else if (there === '/blog' || there === '/') {
-		name(document.querySelector('[data-article-heading]'), 'article-title');
 	}
 
 	const clear = () => {
 		named.forEach((element) => element.style.removeProperty('view-transition-name'));
-		if (switchingTabs) delete document.documentElement.dataset.portfolioSwitch;
 		clearSharedElements = undefined;
 	};
 	clearSharedElements = clear;
@@ -55,7 +41,13 @@ function nameSharedElements(otherUrl: string | null | undefined, transition: Vie
 	void transition.finished.then(clearIfCurrent, clearIfCurrent);
 }
 
+function clearPageFade() {
+	delete document.documentElement.dataset.pageIn;
+}
+
+reducedMotion.addEventListener('change', clearPageFade);
 window.addEventListener('pageswap', ({ activation, viewTransition }) => {
+	clearPageFade();
 	if (viewTransition) nameSharedElements(activation?.entry.url, viewTransition, false);
 });
 
@@ -68,7 +60,15 @@ const writingLink = document.querySelector<HTMLAnchorElement>('[data-return-to-w
 if (writingLink && document.referrer) {
 	const previous = new URL(document.referrer);
 	if (previous.origin === location.origin && previous.pathname.replace(/\/$/, '') === '/blog') {
-		previous.hash = `writing-${writingLink.dataset.returnToWriting}`;
 		writingLink.href = previous.href;
+		// Skip article section links so the browser restores the original list and scroll position.
+		const entry = navigation?.entries().slice(0, navigation.currentEntry?.index ?? 0).findLast(item => !item.sameDocument);
+		if (entry?.url === previous.href) {
+			writingLink.addEventListener('click', event => {
+				if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+				event.preventDefault();
+				navigation.traverseTo(entry.key);
+			});
+		}
 	}
 }
