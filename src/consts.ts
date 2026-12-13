@@ -97,6 +97,7 @@ export interface Project {
 	href?: string;
 	/** Actual public project source, when different from href. Never link private repos or adjacent templates here. */
 	repo?: string;
+	evidence?: { label: string; href: string };
 	featured?: boolean;
 	/** Small status label, e.g. "Live", "Current", "Sunset", or "OSS". */
 	badge?: string;
@@ -113,6 +114,7 @@ export const PROJECTS: Project[] = [
 		tags: ['Connectors', 'Memory', 'Approvals'],
 		group: 'CoreSpeed',
 		href: 'https://corespeed.io',
+		evidence: { label: 'CoreSpeed launch announcement', href: 'https://corespeed.io/blog/introducing-corespeed' },
 		featured: true,
 		badge: 'Current',
 	},
@@ -169,6 +171,7 @@ export const PROJECTS: Project[] = [
 		started: '2025-02-16',
 		tags: ['AI', 'Presentations', 'Product Hunt'],
 		group: 'CoreSpeed',
+		evidence: { label: 'DeckSpeed launch results', href: 'https://www.einpresswire.com/article/841170290/corespeed-unveils-mission-to-redefine-ai-agent-deployment-with-agent-native-infrastructure' },
 		badge: 'Sunset',
 	},
 	{
@@ -229,6 +232,7 @@ export const PROJECTS: Project[] = [
 		tags: ['AI shop assistant', 'Estimates', 'Shop workflow'],
 		group: 'Products',
 		href: 'https://fixo.ink',
+		evidence: { label: 'Fixo’s origins', href: 'https://fixo.ink/story' },
 		featured: true,
 	},
 	{
@@ -269,6 +273,7 @@ export const PROJECTS: Project[] = [
 		group: 'Open source',
 		href: 'https://github.com/corespeed-io/zypher-agent',
 		repo: 'https://github.com/corespeed-io/zypher-agent',
+		evidence: { label: 'Spencer’s gateway contribution', href: 'https://github.com/corespeed-io/zypher-agent/pull/150' },
 		badge: 'OSS',
 		featured: true,
 	},
@@ -283,6 +288,7 @@ export const PROJECTS: Project[] = [
 		group: 'Open source',
 		href: 'https://github.com/corespeed-io/lore',
 		repo: 'https://github.com/corespeed-io/lore',
+		evidence: { label: 'Published memory benchmark', href: 'https://corespeed.io/bench/memory' },
 		badge: 'OSS',
 	},
 	{

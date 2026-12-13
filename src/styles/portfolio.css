@@ -464,6 +464,17 @@ body:has(.portfolio:not(.standalone-header)) {
 	color: #ffd3a8;
 }
 
+.portfolio .story p a,
+.portfolio .story .plot-label a {
+	display: inline;
+	margin: 0;
+	text-decoration: underline;
+}
+
+.portfolio .story a:focus-visible {
+	outline-color: #ffd3a8;
+}
+
 .portfolio .story .tiny {
 	color: #d2e0fa;
 }

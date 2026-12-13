@@ -13,7 +13,7 @@ const socialLinks = SOCIALS.filter(({ icon }) => icon === 'github' || icon === '
 		<PortfolioMountains />
 		<div class="tiny">San Jose, California</div>
 		<h1>{PROFILE.name}<span>.</span></h1>
-		<p class="intro">I’m an engineer and cofounder at <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>. I work on app permissions and billing. Lately I’ve been testing how well AI agents remember old conversations.</p>
+		<p class="intro">I’m an engineer and <a href="https://corespeed.io/blog/introducing-corespeed">cofounder</a> at <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>. I work on app permissions and billing. Lately I’ve been testing how well AI agents remember old conversations.</p>
 		<div class="links">
 			<a href={CONTACT_PATH}>Get in touch <span aria-hidden="true">↗</span></a>
 			{socialLinks.map(({ href, name }) => <a href={href} target="_blank" rel="noopener">{name} <span aria-hidden="true">↗</span></a>)}
@@ -24,14 +24,16 @@ const socialLinks = SOCIALS.filter(({ icon }) => icon === 'github' || icon === '
 		<div>
 			<div class="tiny">Lore &nbsp; / &nbsp; Memory research</div>
 			<h2 id="story-heading">What we learned from 41 wrong answers</h2>
-			<p>In 35 of those cases, the model already had the chat it needed. We tried giving it more context, switching models, and rewriting the instructions.</p>
+			<p>In <a href="https://corespeed.io/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval">35 of those cases</a>, the model already had the chat it needed. We tried giving it more context, switching models, and rewriting the instructions.</p>
 			<a href="/blog/how-we-took-longmemeval-from-80-to-94-without-touching-retrieval/">What we changed <span aria-hidden="true">↗</span></a>
 		</div>
-		<div class="plot" role="img" aria-label="LongMemEval-S, 500 questions. First run 80.0 percent. Final run 94.2 percent. We used the same search system both times.">
-			<div class="plot-label">LongMemEval-S · 500 questions</div>
-			First run <b>80.0%</b><div class="track" style="--n:80%"></div>
-			Final run <b>94.2%</b><div class="track" style="--n:94.2%;--c:#ff8953"></div>
-			<small>We used the same search system both times.</small>
+		<div class="plot">
+			<div class="plot-label"><a href="https://corespeed.io/bench/memory">LongMemEval-S · 500 questions</a></div>
+			<div role="img" aria-label="First run 80.0 percent. Final run 94.2 percent. We used the same search system both times.">
+				First run <b>80.0%</b><div class="track" style="--n:80%"></div>
+				Final run <b>94.2%</b><div class="track" style="--n:94.2%;--c:#ff8953"></div>
+				<small>We used the same search system both times.</small>
+			</div>
 		</div>
 	</article>
 	<PortfolioWriting featured />
