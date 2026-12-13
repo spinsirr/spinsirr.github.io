@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '../../components/ArrowUpRight.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { CONTACT_PATH, PROFILE, PROJECTS, SOCIALS, STACK, STATS } from '../../consts';
 
@@ -13,8 +14,8 @@ const projectUrl = (name: string) => {
 };
 ---
 
-<SiteLayout {title} {description}>
-		<main id="main-content">
+<SiteLayout {title} {description} headerTools>
+		<main id="main-content" tabindex="-1">
 			<header class="hero wrap">
 				<div class="hero-meta">
 					<span>About / {PROFILE.name}</span>
@@ -62,7 +63,7 @@ const projectUrl = (name: string) => {
 					<article class="work-item">
 						<p class="work-number">01 / Current</p>
 						<div>
-							<h3><a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company} <span aria-hidden="true">↗</span></a></h3>
+							<h3><a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company} <ArrowUpRight /></a></h3>
 							<p class="work-role">Cofounder and engineer</p>
 							<p>My work spans the backend for <a href="/blog/scoping-permissions-for-an-agent-task/">app access</a>, tools, and memory, plus gateway, <a href="https://corespeed.io/docs/billing">metering, and billing</a> systems across CoreSpeed products. Earlier products included PaaS, AG0, xclaw, and Sarea.</p>
 						</div>
@@ -71,13 +72,13 @@ const projectUrl = (name: string) => {
 						<p class="work-number">02 / Products</p>
 						<div>
 							<h3>Independent work</h3>
-							<p><a href={projectUrl('BuildLog')} target="_blank" rel="noopener">BuildLog ↗</a> turns commits, PRs, and releases into draft posts. <a href={projectUrl('Fixo')} target="_blank" rel="noopener">Fixo ↗</a> began in late 2024 as <a href="https://fixo.ink/story">HMLS, a mobile-mechanic platform</a>, and now helps repair shops draft estimates and schedule work with human review.</p>
+							<p><a href={projectUrl('BuildLog')} target="_blank" rel="noopener">BuildLog <ArrowUpRight /></a> turns commits, PRs, and releases into draft posts. <a href={projectUrl('Fixo')} target="_blank" rel="noopener">Fixo <ArrowUpRight /></a> began in late 2024 as <a href="https://fixo.ink/story">HMLS, a mobile-mechanic platform</a>, and now helps repair shops draft estimates and schedule work with human review.</p>
 						</div>
 					</article>
 					<article class="work-item">
 						<p class="work-number">03 / Open source</p>
 						<div>
-							<h3><a href={projectUrl('Lore')} target="_blank" rel="noopener">Lore <span aria-hidden="true">↗</span></a></h3>
+							<h3><a href={projectUrl('Lore')} target="_blank" rel="noopener">Lore <ArrowUpRight /></a></h3>
 							<p>Lore is memory infrastructure on Postgres and pgvector. Its <a href="/blog/we-retrieved-the-memory-then-dropped-the-answer/">evidence evaluations</a> ask whether retrieved context contains the answer-bearing evidence that actually reaches the model.</p>
 						</div>
 					</article>
@@ -90,8 +91,8 @@ const projectUrl = (name: string) => {
 					<h2 id="background-heading">Computer engineering by training.</h2>
 					<p>I earned an M.S. in Computer Engineering from the University of California, Irvine. My work spans backend systems, infrastructure, and hardware, from cloud platforms to earlier projects in Verilog and embedded power.</p>
 					<div class="hardware-links">
-						<a href={projectUrl('FPGA Clock')} target="_blank" rel="noopener">FPGA Clock <span aria-hidden="true">↗</span></a>
-						<a href={projectUrl('Mini-UPS')} target="_blank" rel="noopener">Mini-UPS <span aria-hidden="true">↗</span></a>
+						<a href={projectUrl('FPGA Clock')} target="_blank" rel="noopener">FPGA Clock <ArrowUpRight /></a>
+						<a href={projectUrl('Mini-UPS')} target="_blank" rel="noopener">Mini-UPS <ArrowUpRight /></a>
 					</div>
 				</div>
 			</section>
@@ -117,7 +118,7 @@ const projectUrl = (name: string) => {
 							<span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
 						</div>
 						<nav class="social-links" aria-label="Social profiles">
-							{socialLinks.map((social) => <a href={social.href} target="_blank" rel="noopener">{social.name} ↗</a>)}
+							{socialLinks.map((social) => <a href={social.href} target="_blank" rel="noopener">{social.name} <ArrowUpRight /></a>)}
 						</nav>
 					</div>
 				</div>
@@ -131,7 +132,7 @@ const projectUrl = (name: string) => {
 			.profile-details dd { margin: 0; color: var(--fg-2); }
 			.profile-stats { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 			.hero {
-				padding-top: clamp(3rem, 7vw, 6rem);
+				padding-top: clamp(2rem, 5vw, 5rem);
 				padding-bottom: clamp(4rem, 8vw, 7rem);
 			}
 			.hero-meta {
@@ -169,8 +170,8 @@ const projectUrl = (name: string) => {
 				margin: clamp(1.8rem, 4vw, 3rem) 0 0;
 				font-family: var(--font-serif);
 				font-size: clamp(1.35rem, 2.4vw, 1.85rem);
-				line-height: 1.34;
-				color: var(--fg);
+				line-height: 1.48;
+				color: var(--fg-2);
 				text-wrap: pretty;
 			}
 			.hero-lead a {
@@ -192,6 +193,7 @@ const projectUrl = (name: string) => {
 				margin: 0 0 0 auto;
 			}
 			.portrait img {
+				border-radius: 12px;
 				display: block;
 				width: 100%;
 				aspect-ratio: 1;

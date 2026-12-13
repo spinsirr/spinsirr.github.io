@@ -3,13 +3,13 @@ import type { ComponentProps } from 'astro/types';
 import BaseHead from '../components/BaseHead.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
 import PortfolioHeader from '../components/PortfolioHeader.astro';
 import '../styles/page-transitions.css';
 import '../styles/portfolio.css';
+import '../styles/portfolio-secondary.css';
 
-type Props = ComponentProps<typeof BaseHead> & { portfolioHeader?: boolean };
-const { portfolioHeader, ...head } = Astro.props;
+type Props = ComponentProps<typeof BaseHead> & { primary?: boolean; headerTools?: boolean };
+const { primary = false, headerTools = false, ...head } = Astro.props;
 ---
 
 <!doctype html>
@@ -17,18 +17,29 @@ const { portfolioHeader, ...head } = Astro.props;
 	<head>
 		<BaseHead {...head} />
 		<slot name="head" />
-		<script>import '../scripts/page-transitions';</script>
+		<script>
+			import '../scripts/page-transitions';
+
+			if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+				const observer = new IntersectionObserver((entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						entry.target.classList.add('is-in');
+						observer.unobserve(entry.target);
+					}
+				}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+				document.querySelectorAll('main section:not([data-no-reveal])').forEach((section) => observer.observe(section));
+			}
+		</script>
 	</head>
-	<body>
-		<slot name="header">
-			{portfolioHeader ? (
-				<Fragment>
-					<div class="portfolio-stage"><div class="portfolio standalone-header"><PortfolioHeader /></div></div>
-					<CommandPalette />
-				</Fragment>
-			) : <Header />}
-		</slot>
-		<slot />
-		<slot name="footer"><Footer /></slot>
+	<body class={primary ? 'portfolio-primary-page' : 'portfolio-secondary-page'}>
+		<div class="portfolio-stage">
+			<div class:list={['portfolio', primary ? 'portfolio-primary' : 'portfolio-secondary']}>
+				<PortfolioHeader {headerTools} />
+				<slot />
+				<Footer secondary={!primary} />
+			</div>
+		</div>
+		<CommandPalette />
 	</body>
 </html>
