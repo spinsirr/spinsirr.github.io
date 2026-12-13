@@ -746,3 +746,145 @@ body.portfolio-primary-page {
 	from { transform: translateY(32px); }
 	to { transform: translateY(0); }
 }
+
+@media (min-width: 1251px) {
+	body.portfolio-primary-page {
+		background: var(--portfolio-paper);
+	}
+
+	.portfolio-stage {
+		max-width: none;
+	}
+
+	.portfolio {
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.portfolio > main {
+		flex: 1;
+	}
+
+	.portfolio-primary .hero {
+		min-height: min(39cqw, 700px);
+		padding-block: clamp(92px, 6.7cqw, 160px);
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+	}
+
+	.portfolio-primary .hero h1 {
+		font-size: min(8.3cqw, 110px);
+	}
+
+	.portfolio .intro {
+		max-width: min(43cqw, 31em);
+	}
+
+	.portfolio .art {
+		width: auto;
+		height: 100%;
+		max-width: 62%;
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 15%);
+		mask-image: linear-gradient(to right, transparent, #000 15%);
+	}
+
+	.portfolio-primary section {
+		padding-block: 2.7em;
+	}
+
+	.portfolio-primary .head h2 {
+		font-size: 2.2em;
+	}
+
+	.portfolio .story {
+		grid-template-columns: 1.1fr 1fr;
+		gap: 6cqw;
+		margin-bottom: 2.5em;
+		padding: 2.3em 3em;
+	}
+
+	.portfolio .story h2 {
+		font-size: 2em;
+		letter-spacing: -.03em;
+		text-wrap: balance;
+	}
+
+	.portfolio .story p {
+		max-width: 68ch;
+	}
+
+	.portfolio .story .plot {
+		max-width: 46em;
+		width: 100%;
+		justify-self: end;
+	}
+
+	.portfolio .pic-desktop {
+		height: min(12cqw, 192px);
+	}
+
+	.portfolio .row {
+		gap: 3cqw;
+	}
+
+	.portfolio .row div {
+		min-width: 0;
+	}
+
+	.portfolio .row p {
+		max-width: 90ch;
+	}
+
+	.portfolio .filters input {
+		max-width: 32em;
+		margin-left: auto;
+	}
+
+	.portfolio .bio {
+		max-width: none;
+		display: grid;
+		grid-template-columns: 1.6fr 1fr;
+		column-gap: 7cqw;
+		align-content: start;
+	}
+
+	.portfolio .bio > * {
+		grid-column: 1;
+		max-width: 70ch;
+		margin-block: 0 1.25em;
+	}
+
+	.portfolio .bio > p:last-of-type {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.portfolio .bio .stack {
+		grid-column: 2;
+		grid-row: 2 / 6;
+		align-self: start;
+		margin: 0;
+	}
+}
+
+@media (min-width: 1660px) {
+	.portfolio .grid:has(> :nth-child(4)) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.portfolio .row div {
+		display: grid;
+		grid-template-columns: 1fr 1.5fr;
+		gap: 3cqw;
+		align-items: baseline;
+	}
+
+	.portfolio .row p {
+		margin: 0;
+	}
+}
