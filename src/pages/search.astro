@@ -1,24 +1,18 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 
 const title = 'Search | Spencer Zhao';
 const description = 'Search Spencer Zhao’s writing and research notes.';
 ---
 
-<!doctype html>
-<html lang="en">
-	<head><BaseHead {title} {description} /></head>
-	<body>
-		<Header />
+<SiteLayout {title} {description} portfolioHeader>
 		<main id="main-content" class="search-page wrap">
 			<header>
 				<p class="eyebrow">Full-text index</p>
 				<h1>Find a note.</h1>
 				<p>Searches titles, summaries, headings, and the complete article text.</p>
 			</header>
-			<form data-search-form role="search">
+			<form data-search-form data-shared-search role="search">
 				<label class="sr-only" for="query">Search the archive</label>
 				<span aria-hidden="true">⌕</span>
 				<input id="query" name="q" type="search" placeholder="memory boundaries, OAuth, agent tools…" autocomplete="off" />
@@ -27,7 +21,6 @@ const description = 'Search Spencer Zhao’s writing and research notes.';
 			<p class="status" role="status" aria-live="polite" data-search-status>Start typing to search the archive.</p>
 			<ol class="results" data-search-results></ol>
 		</main>
-		<Footer />
 		<style>
 			.search-page { min-height: 70vh; padding-top: clamp(3rem, 8vw, 7rem); padding-bottom: 7rem; }
 			header { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; align-items: end; border-bottom: 1px solid var(--fg); padding-bottom: 2rem; }
@@ -83,5 +76,4 @@ const description = 'Search Spencer Zhao’s writing and research notes.';
 			const initialQuery = new URLSearchParams(location.search).get('q');
 			if (initialQuery && input) { input.value = initialQuery; search(); }
 		</script>
-	</body>
-</html>
+</SiteLayout>

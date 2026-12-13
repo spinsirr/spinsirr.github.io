@@ -1,0 +1,44 @@
+@view-transition {
+	navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.portfolio-header {
+		view-transition-name: portfolio-header;
+	}
+
+	.nav-indicator {
+		view-transition-name: nav-indicator;
+	}
+
+	::view-transition-group(*) {
+		animation-duration: 280ms;
+		animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+	}
+
+	::view-transition-group(root) {
+		animation-duration: 160ms;
+	}
+
+	::view-transition-new(portfolio-header),
+	::view-transition-new(nav-indicator) {
+		animation: none;
+	}
+
+	::view-transition-old(portfolio-header),
+	::view-transition-old(nav-indicator) {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none;
+	}
+}

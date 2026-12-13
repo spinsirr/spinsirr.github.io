@@ -1,9 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
 import { KIND_LABELS, published, readingTime } from '../../utils/posts';
 
 const posts = published(await getCollection('blog'));
@@ -12,11 +10,10 @@ const title = 'Archive | Spencer Zhao';
 const description = 'Every published research note, essay, field note, and project note.';
 ---
 
-<!doctype html>
-<html lang="en"><head><BaseHead {title} {description} /></head><body><Header />
+<SiteLayout {title} {description}>
 	<main id="main-content" class="wrap archive-page"><header><a href="/blog/">← Writing</a><p class="eyebrow">Archive</p><h1>All posts.</h1><p>{posts.length} pieces, newest first.</p></header>
 		{years.map((year) => <section><h2>{year}</h2><ol>{posts.filter((post) => post.data.pubDate.getFullYear() === year).map((post, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><a href={`/blog/${post.id}/`}><strong>{post.data.title}</strong><small>{KIND_LABELS[post.data.kind]} · {readingTime(post)} min · <FormattedDate date={post.data.pubDate} /></small></a></li>)}</ol></section>)}
-	</main><Footer />
+	</main>
 	<style>
 		.archive-page { padding-top: clamp(3rem, 8vw, 7rem); padding-bottom: 7rem; }
 		header > a { font-family: var(--font-mono); font-size: 0.68rem; }
@@ -31,4 +28,5 @@ const description = 'Every published research note, essay, field note, and proje
 		li a { display: flex; justify-content: space-between; gap: 1rem; }
 		li strong { font-family: var(--font-display); font-size: 1.15rem; }
 		@media (max-width: 700px) { section { grid-template-columns: 1fr; gap: 0; } li a { flex-direction: column; gap: 0.35rem; } }
-	</style></body></html>
+	</style>
+</SiteLayout>

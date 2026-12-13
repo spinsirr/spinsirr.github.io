@@ -1,0 +1,23 @@
+---
+import { NAV, PROFILE } from '../consts';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const section = path === '/search' ? '/blog' : path;
+const current = NAV.find(({ href }) => section === href || (href !== '/' && section.startsWith(`${href}/`)));
+---
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="portfolio-header">
+	<a href="/" class="brand" aria-label={`${PROFILE.name} home`}>
+		<img src="/spinsirr-github-96a4.png" alt="" width="460" height="460" />
+		<strong>{PROFILE.name}</strong>
+	</a>
+	<nav aria-label="Main navigation">
+		{NAV.map(({ href, label }) => (
+			<a href={href === '/' ? href : `${href}/`} aria-current={path === href ? 'page' : current?.href === href ? 'location' : undefined}>
+				{label}{current?.href === href && <span class="nav-indicator" aria-hidden="true"></span>}
+			</a>
+		))}
+	</nav>
+	<button class="command-trigger" data-cmdk-open type="button" aria-controls="cmdk" aria-expanded="false">Open command menu</button>
+</header>
