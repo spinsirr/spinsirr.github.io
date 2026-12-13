@@ -1,9 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { CONTACT_PATH, PROFILE, PROJECTS, SITE_DESCRIPTION, SITE_TITLE, STACK, STATS, WHATIDO } from '../consts';
 import { published } from '../utils/posts';
@@ -14,13 +12,7 @@ const rest = featured.filter((p) => p !== spotlight);
 const posts = published(await getCollection('blog')).slice(0, 3);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
+<SiteLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
 		<main id="main-content">
 			<!-- Hero -->
 			<section class="hero wrap">
@@ -170,7 +162,6 @@ const posts = published(await getCollection('blog')).slice(0, 3);
 				<a class="email" href={CONTACT_PATH}>{PROFILE.email}</a>
 			</section>
 		</main>
-		<Footer />
 
 		<style>
 			.hero {
@@ -493,5 +484,4 @@ const posts = published(await getCollection('blog')).slice(0, 3);
 				}
 			}
 		</style>
-	</body>
-</html>
+</SiteLayout>

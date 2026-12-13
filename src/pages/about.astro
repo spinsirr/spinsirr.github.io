@@ -1,7 +1,5 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import { CONTACT_PATH, PROFILE, PROJECTS, SOCIALS } from '../consts';
 
 const title = `About | ${PROFILE.name}`;
@@ -15,13 +13,7 @@ const projectUrl = (name: string) => {
 };
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={title} description={description} />
-	</head>
-	<body>
-		<Header />
+<SiteLayout {title} {description}>
 		<main id="main-content">
 			<header class="hero wrap">
 				<div class="hero-meta">
@@ -121,7 +113,6 @@ const projectUrl = (name: string) => {
 				</div>
 			</section>
 		</main>
-		<Footer />
 
 		<style>
 			.hero {
@@ -436,5 +427,4 @@ const projectUrl = (name: string) => {
 				}
 			});
 		</script>
-	</body>
-</html>
+</SiteLayout>

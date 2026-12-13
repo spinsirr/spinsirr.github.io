@@ -1,8 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseHead from '../../../components/BaseHead.astro';
-import Footer from '../../../components/Footer.astro';
-import Header from '../../../components/Header.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
 import PostCard from '../../../components/PostCard.astro';
 import { allTags, published, tagSlug } from '../../../utils/posts';
 
@@ -19,16 +17,11 @@ const title = `${tag.name} | Spencer Zhao`;
 const description = `${posts.length} piece${posts.length === 1 ? '' : 's'} filed under ${tag.name}.`;
 ---
 
-<!doctype html>
-<html lang="en">
-	<head><BaseHead {title} {description} /></head>
-	<body>
-		<Header />
+<SiteLayout {title} {description}>
 		<main id="main-content" class="wrap tag-page">
 			<header><a href="/blog/">← Writing</a><p class="eyebrow">Tag</p><h1>#{tag.name}</h1><p>{description}</p></header>
 			<div class="posts">{posts.map((post) => <PostCard {post} />)}</div>
 		</main>
-		<Footer />
 		<style>
 			.tag-page { padding-top: clamp(3rem, 8vw, 7rem); padding-bottom: 7rem; }
 			header { border-bottom: 1px solid var(--fg); padding-bottom: 2rem; margin-bottom: 2rem; }
@@ -39,5 +32,4 @@ const description = `${posts.length} piece${posts.length === 1 ? '' : 's'} filed
 			.posts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 2rem; }
 			@media (max-width: 700px) { .posts { grid-template-columns: 1fr; } }
 		</style>
-	</body>
-</html>
+</SiteLayout>
