@@ -29,13 +29,13 @@ html:has([data-article-link]:target) {
 		display: none;
 	}
 
-	:root[data-portfolio-switch]::view-transition-group(nav-indicator) {
+	::view-transition-group(nav-indicator) {
 		animation-duration: 210ms;
 		animation-timing-function: ease-in-out;
 	}
 
-	:root[data-portfolio-switch='entering'] .portfolio-primary main {
-		animation: portfolio-page-in 210ms ease-out both;
+	:root[data-page-in] .portfolio main {
+		animation: portfolio-page-in 210ms ease-out;
 	}
 }
 

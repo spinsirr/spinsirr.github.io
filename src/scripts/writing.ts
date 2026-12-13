@@ -85,11 +85,13 @@ if (filters && results && input && summary) {
 		if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
 		if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
-		const writingKeyboardRow = event.detail === 0 && link.matches('[data-article-link]') ? link.id : null;
+		const article = link.matches('[data-article-link]');
+		const writingKeyboardRow = event.detail === 0 && article ? link.id : null;
 		// A pointer click can keep the keyboard ring when the link already has focus.
 		if (event.detail > 0 && link.matches('[data-article-link]:focus-visible')) link.blur();
-		if (writingKeyboardRow || history.state?.writingKeyboardRow) {
-			history.replaceState({ ...history.state, writingKeyboardRow }, '');
+		// WebKit follows a stale fragment instead of restoring the list position.
+		if (writingKeyboardRow || history.state?.writingKeyboardRow || (article && location.hash)) {
+			history.replaceState({ ...history.state, writingKeyboardRow }, '', location.pathname + location.search);
 		}
 	});
 
