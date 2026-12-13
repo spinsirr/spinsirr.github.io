@@ -504,6 +504,7 @@ body:has(.portfolio:not(.standalone-header)) {
 
 .portfolio .filters {
 	display: flex;
+	isolation: isolate;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: .5em;
@@ -529,6 +530,24 @@ body:has(.portfolio:not(.standalone-header)) {
 .portfolio .filters .active, .portfolio .toggle:hover {
 	color: white;
 	background: var(--blue);
+}
+
+.portfolio [data-sliding-indicator] button {
+	position: relative;
+}
+
+.portfolio [data-sliding-indicator] .active {
+	background: transparent;
+}
+
+.portfolio .topic-indicator {
+	position: absolute;
+	inset: -1px;
+	z-index: -1;
+	border-radius: inherit;
+	background: var(--blue);
+	pointer-events: none;
+	transform-origin: top left;
 }
 
 .portfolio .toggle {
