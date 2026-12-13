@@ -139,6 +139,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				text-wrap: pretty;
 			}
 			.timeline {
+				--gutter: min(6.4cqw, var(--portfolio-limit) * .064);
 				max-width: 1120px;
 				padding-bottom: clamp(5rem, 10vw, 9rem);
 			}

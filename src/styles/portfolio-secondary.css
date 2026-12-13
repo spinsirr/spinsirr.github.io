@@ -78,6 +78,10 @@ html[data-theme='dark']:has(.portfolio-secondary-page) {
 		--wrap: 100%;
 	}
 
+	.portfolio-secondary {
+		--gutter: var(--portfolio-edge);
+	}
+
 	.portfolio-secondary main:has(.article-shell) .wrap {
 		--gutter: 2rem;
 	}
