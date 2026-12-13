@@ -158,7 +158,7 @@ blockquote {
 	background-color: #ff5023;
 	/* WebKit dims fully opaque selection backgrounds over dark surfaces. */
 	background-color: color-mix(in srgb, var(--selection-orange) 99.9%, transparent);
-	color: #102644;
+	color: var(--portfolio-paper, #faf8f1);
 }
 
 :focus-visible {
