@@ -72,3 +72,13 @@ html[data-theme='dark']:has(.portfolio-secondary-page) {
 .portfolio-secondary :is(.archive-page, .series-page, .tag-page, .search-page) header .eyebrow {
 	margin-top: 1.8rem;
 }
+
+@media (min-width: 1251px) {
+	.portfolio-secondary-page {
+		--wrap: 100%;
+	}
+
+	.portfolio-secondary main:has(.article-shell) .wrap {
+		--gutter: 2rem;
+	}
+}
