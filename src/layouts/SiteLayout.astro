@@ -4,18 +4,23 @@ import BaseHead from '../components/BaseHead.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
 import PortfolioHeader from '../components/PortfolioHeader.astro';
+import { NAV } from '../consts';
 import '../styles/page-transitions.css';
 import '../styles/portfolio.css';
 import '../styles/portfolio-secondary.css';
 
 type Props = ComponentProps<typeof BaseHead> & { primary?: boolean; headerTools?: boolean };
 const { primary = false, headerTools = false, ...head } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead {...head} />
+		{primary && NAV.filter(({ href }) => href !== path).map(({ href }) => (
+			<link rel="prefetch" href={href === '/' ? href : `${href}/`} />
+		))}
 		<slot name="head" />
 		<script>
 			import '../scripts/page-transitions';
