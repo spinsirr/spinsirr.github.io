@@ -18,7 +18,10 @@ const posts = published(await getCollection('blog'));
 const index = posts.findIndex((item) => item.id === post.id);
 const previous = index < posts.length - 1 ? posts[index + 1] : undefined;
 const next = index > 0 ? posts[index - 1] : undefined;
-const related = relatedPosts(post, posts);
+const related = relatedPosts(
+	post,
+	posts.filter((item) => item !== previous && item !== next),
+);
 ---
 
 <BlogPost {post} {headings} {related} {previous} {next}>
