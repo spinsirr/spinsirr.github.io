@@ -22,7 +22,11 @@ const current = NAV.find(({ href }) => section === href || (href !== '/' && sect
 	</a>
 	<nav aria-label="Main navigation">
 		{NAV.map(({ href, label }) => (
-			<a href={href === '/' ? href : `${href}/`} aria-current={path === href ? 'page' : current?.href === href ? 'location' : undefined}>
+			<a
+				href={href === '/' ? href : `${href}/`}
+				aria-current={path === href ? 'page' : current?.href === href ? 'location' : undefined}
+				data-astro-prefetch={current?.href === path && href !== path ? 'load' : undefined}
+			>
 				{label}{current?.href === href && <span class="nav-indicator" aria-hidden="true"></span>}
 			</a>
 		))}

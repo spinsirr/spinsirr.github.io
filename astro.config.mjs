@@ -9,6 +9,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
 	// Deployed to GitHub Pages (user site, served at the root).
 	site: 'https://spinsirr.github.io',
+	prefetch: { prefetchAll: false },
 	integrations: [
 		expressiveCode({
 			// html[data-theme] is the site's theme switch; code follows it, not the OS preference.
