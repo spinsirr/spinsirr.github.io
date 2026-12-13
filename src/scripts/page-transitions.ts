@@ -15,12 +15,15 @@ function nameSharedElements(otherUrl: string | null | undefined, transition: Vie
 	const named: HTMLElement[] = [];
 	const name = (element: HTMLElement | null, value: string) => {
 		if (!element) return;
+		const rect = element.getBoundingClientRect();
+		if (!rect.width || !rect.height || rect.top < 0 || rect.bottom > innerHeight || rect.left < 0 || rect.right > innerWidth) return;
 		element.style.viewTransitionName = value;
 		named.push(element);
 	};
 
 	if (switchingTabs) {
 		document.documentElement.dataset.portfolioSwitch = entering ? 'entering' : 'leaving';
+		name(document.querySelector('.nav-indicator'), 'nav-indicator');
 	}
 	if ((here === '/blog' && there === '/search') || (here === '/search' && there === '/blog')) {
 		name(document.querySelector('[data-shared-search]'), 'writing-search');

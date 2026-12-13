@@ -16,10 +16,6 @@ html:has([data-article-link]:target) {
 		pointer-events: none;
 	}
 
-	:root[data-portfolio-switch] .nav-indicator {
-		view-transition-name: nav-indicator;
-	}
-
 	::view-transition-group(*) {
 		animation-duration: 280ms;
 		animation-timing-function: cubic-bezier(.2, .8, .2, 1);
