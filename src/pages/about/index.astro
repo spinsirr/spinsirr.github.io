@@ -1,0 +1,25 @@
+---
+import { PROFILE, STACK } from '../../consts';
+import { projectLink } from '../../data/portfolio-projects';
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+
+const title = `About | ${PROFILE.name}`;
+const description = `${PROFILE.fullName} is a CoreSpeed cofounder with an M.S. in Computer Engineering from UC Irvine, building backend infrastructure and products.`;
+const toolOrder = ['TypeScript', 'Python', 'Rust', 'SQL', 'Astro', 'React', 'Cloudflare Workers', 'Postgres', 'pgvector', 'MCP', 'Playwright'];
+const tools = toolOrder.filter((tool) => STACK.some(({ items }) => items.includes(tool)));
+---
+
+<PortfolioLayout {title} {description}>
+	<section data-no-reveal aria-labelledby="about-heading">
+		<div class="head"><h1 class="page-title" id="about-heading">About me</h1></div>
+		<div class="bio">
+			<p>I’m {PROFILE.name}. I’m based in San Jose, and I co-founded <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>.</p>
+			<p>I work on the gateway that handles requests from AI agents. I also work on billing, including how we count what each customer uses.</p>
+			<p>One of my projects is Lore. A lot of my notes here come from reading the answers it got wrong and going back through the original chats.</p>
+			<p>I maintain <a href={projectLink('Zypher Agent')} target="_blank" rel="noopener">Zypher Agent</a>, an open-source TypeScript framework for building AI agents.</p>
+			<a href="/about/profile/">Full profile ↗</a>
+			<p><b>Tools I use</b></p>
+			<div class="stack">{tools.map((tool) => <span>{tool}</span>)}</div>
+		</div>
+	</section>
+</PortfolioLayout>

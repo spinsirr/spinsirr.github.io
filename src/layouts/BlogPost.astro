@@ -5,6 +5,7 @@ import '../styles/lexical-search-figure.css';
 import '../styles/post-visuals.css';
 import FormattedDate from '../components/FormattedDate.astro';
 import TableOfContents from '../components/TableOfContents.astro';
+import { WRITING_PREVIEWS } from '../data/writing-previews';
 import type { Post } from '../utils/posts';
 import { KIND_LABELS, readingTime, socialImage, tagSlug } from '../utils/posts';
 import SiteLayout from './SiteLayout.astro';
@@ -19,6 +20,7 @@ interface Props {
 
 const { post, headings, related, previous, next } = Astro.props;
 const { title, description, pubDate, updatedDate, kind, tags, series } = post.data;
+const heading = WRITING_PREVIEWS[post.id]?.title ?? title;
 const ogImage = socialImage(post);
 const postUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const blogLd = {
@@ -36,7 +38,7 @@ const blogLd = {
 };
 ---
 
-<SiteLayout {title} {description} image={ogImage} type="article">
+<SiteLayout {title} {description} image={ogImage} type="article" portfolioHeader>
 	<Fragment slot="head">
 		<meta property="article:published_time" content={pubDate.toISOString()} />
 		{updatedDate && <meta property="article:modified_time" content={updatedDate.toISOString()} />}
@@ -45,7 +47,7 @@ const blogLd = {
 	</Fragment>
 		<main id="main-content">
 			<div class="article-top wrap">
-				<a href="/blog">← Writing</a>
+				<a href="/blog/" data-return-to-writing={post.id}>← Writing</a>
 				<button type="button" aria-live="polite" data-copy-md>Copy Markdown</button>
 			</div>
 
@@ -58,7 +60,7 @@ const blogLd = {
 							<span>{readingTime(post)} min read</span>
 							{series && <a href={`/blog/series/${series.slug}/`}>{series.title} #{series.order}</a>}
 						</div>
-						<h1 data-pagefind-meta="title">{title}</h1>
+						<h1 data-pagefind-meta={`title:${title}`} data-article-heading={post.id}>{heading}</h1>
 						<p class="dek" data-pagefind-meta="description">{description}</p>
 						{tags.length > 0 && <p class="tags">{tags.map((tag, index) => <><a href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</a>{index < tags.length - 1 && <span>/</span>}</>)}</p>}
 					</header>

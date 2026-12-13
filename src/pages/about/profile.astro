@@ -1,8 +1,8 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { CONTACT_PATH, PROFILE, PROJECTS, SOCIALS } from '../consts';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { CONTACT_PATH, PROFILE, PROJECTS, SOCIALS, STACK, STATS } from '../../consts';
 
-const title = `About | ${PROFILE.name}`;
+const title = `Full profile | ${PROFILE.name}`;
 const description = `${PROFILE.fullName} is a CoreSpeed cofounder with an M.S. in Computer Engineering from UC Irvine, building backend infrastructure and products.`;
 const socialLinks = SOCIALS.filter((social) => social.icon !== 'email');
 
@@ -96,6 +96,16 @@ const projectUrl = (name: string) => {
 				</div>
 			</section>
 
+			<section class="wrap profile-details" aria-labelledby="profile-details-heading">
+				<h2 id="profile-details-heading">Tools and GitHub activity</h2>
+				<dl class="profile-stats">
+					{STATS.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+				</dl>
+				<dl>
+					{STACK.map(({ label, items }) => <div><dt>{label}</dt><dd>{items.join(', ')}</dd></div>)}
+				</dl>
+			</section>
+
 			<section class="contact invert" id="contact" aria-labelledby="contact-heading">
 				<div class="wrap contact-inner">
 					<p class="section-index">04 / Contact</p>
@@ -115,6 +125,11 @@ const projectUrl = (name: string) => {
 		</main>
 
 		<style>
+			.profile-details { padding-block: 3rem; }
+			.profile-details dl { display: grid; gap: 1rem; }
+			.profile-details dt { font-weight: 600; }
+			.profile-details dd { margin: 0; color: var(--fg-2); }
+			.profile-stats { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 			.hero {
 				padding-top: clamp(3rem, 7vw, 6rem);
 				padding-bottom: clamp(4rem, 8vw, 7rem);

@@ -1,0 +1,50 @@
+---
+import { PORTFOLIO_PROJECTS, projectLink } from '../data/portfolio-projects';
+
+interface Props {
+	featured?: boolean;
+}
+
+const { featured = false } = Astro.props;
+const projects = featured ? PORTFOLIO_PROJECTS.slice(0, 3) : PORTFOLIO_PROJECTS;
+const tiles = [
+	{ variant: 'desktop', viewBox: '0 0 300 132' },
+	{ variant: 'mobile', viewBox: '55 -29 190 190' },
+];
+const strokes = Array.from({ length: 13 }, (_, index) => index);
+---
+
+<section data-no-reveal aria-labelledby="portfolio-projects-heading">
+	<div class="head">
+		{featured ? <h2 id="portfolio-projects-heading">Selected work</h2> : <h1 class="page-title" id="portfolio-projects-heading">Projects</h1>}
+		{featured && <a href="/projects/">All projects →</a>}
+	</div>
+	<div class="grid">
+		{projects.map(({ name, summary, background, stroke, shape }, index) => (
+			<a class="portfolio-card" href={projectLink(name)} data-shared-project={index < 3 ? index : undefined} target="_blank" rel="noopener">
+				{tiles.map(({ variant, viewBox }) => (
+					<svg class={`pic pic-${variant}`} style={{ background }} viewBox={viewBox} aria-hidden="true">
+						<g fill="none" stroke={stroke} stroke-width="1.7">
+							{strokes.map((index) => {
+								const x = 103 + index * 7.8;
+								if (shape === 'ellipse') return <ellipse cx={x} cy="66" rx="27" ry="43" transform={`rotate(${index * 8 - 44} ${x} 66)`} />;
+								if (shape === 'square') return <rect x="112" y="27" width="76" height="76" rx="13" transform={`rotate(${index * 6} 150 66)`} />;
+								return <path d={`M89 ${40 + index * 4}l42 -19 81 26 -42 19z`} />;
+							})}
+						</g>
+					</svg>
+				))}
+				<div class="copy"><div>{name}<span class="project-arrow" aria-hidden="true">↗</span></div><p>{summary}</p></div>
+			</a>
+		))}
+	</div>
+	<details class="project-details">
+		<summary class="toggle"><span class="notes-open">How these projects work ＋</span><span class="notes-close">Hide project notes −</span></summary>
+		<div class="notes">
+			<div><b>CoreSpeed · Permissions</b><p>A person can give an agent access to Slack. The next decision is which actions to allow for each task.</p><a href="/blog/scoping-permissions-for-an-agent-task/">My notes on Slack permissions ↗</a></div>
+			<div><b>Fixo · Repair orders</b><p>The shop reviews the estimate before it goes to the customer. The customer can then approve the work and book a time.</p><a href={projectLink('Fixo')} target="_blank" rel="noopener">Visit Fixo ↗</a></div>
+			<div><b>BuildLog · Release notes</b><p>BuildLog reads your commits, pull requests, and releases. The team can edit the draft before posting it on X, LinkedIn, or Bluesky.</p><a href={projectLink('BuildLog', 'repo')} target="_blank" rel="noopener">View source ↗</a></div>
+		</div>
+	</details>
+	{!featured && <div class="portfolio-utilities"><a href="/projects/timeline/">Full project timeline ↗</a></div>}
+</section>

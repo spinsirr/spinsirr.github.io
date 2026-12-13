@@ -1,8 +1,8 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { PROFILE, PROJECTS, type Project, type ProjectGroup } from '../consts';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { PROFILE, PROJECTS, type Project, type ProjectGroup } from '../../consts';
 
-const title = `Projects | ${PROFILE.name}`;
+const title = `Project timeline | ${PROFILE.name}`;
 const description = 'Selected systems, products, open-source tools, and hardware, presented chronologically.';
 
 const groupLabels: Record<ProjectGroup, string> = {

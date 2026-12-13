@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import { WRITING_PREVIEWS, WRITING_TOPICS } from '../data/writing-previews';
+import { published } from '../utils/posts';
+
+interface Props {
+	featured?: boolean;
+}
+
+const { featured = false } = Astro.props;
+const sorted = published(await getCollection('blog'));
+const posts = featured ? sorted.slice(0, 3) : sorted;
+const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
+---
+
+<section data-no-reveal aria-labelledby="portfolio-writing-heading">
+	<div class="head">
+		{featured ? <h2 id="portfolio-writing-heading">Recent writing</h2> : <h1 class="page-title" id="portfolio-writing-heading">Writing</h1>}
+		{featured && <a href="/blog/">All posts →</a>}
+	</div>
+	{!featured && (
+		<div data-writing-controls>
+			<div class="filters" role="group" aria-label="Filter articles">
+				{WRITING_TOPICS.map((topic) => <button type="button" class:list={{ active: topic === 'All' }} aria-pressed={topic === 'All'} data-writing-topic={topic.toLowerCase()}>{topic}</button>)}
+				<input type="search" placeholder="Search articles" aria-label="Search articles" data-writing-query />
+			</div>
+			<div class="sum" role="status" data-writing-summary>{posts.length} articles</div>
+		</div>
+	)}
+	<div class="article-results" data-writing-results>
+		{posts.map((post) => {
+			const preview = WRITING_PREVIEWS[post.id];
+			const date = dateFormat.format(post.data.pubDate);
+			return (
+				<a class="row" id={`writing-${post.id}`} href={`/blog/${post.id}/`} data-article-link={post.id} data-topic={preview?.topic ?? 'engineering'} data-article-text={`${date} ${preview?.title ?? ''} ${preview?.summary ?? ''} ${post.id} ${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}>
+					<time datetime={post.data.pubDate.toISOString()}>{date}</time>
+					<div><b data-shared-title>{preview?.title ?? post.data.title}</b><p>{preview?.summary ?? post.data.description}</p></div>
+					<span aria-hidden="true">↗</span>
+				</a>
+			);
+		})}
+	</div>
+	{!featured && <div class="portfolio-utilities"><a href="/search/" data-shared-search>Full-text search ↗</a><a href="/blog/archive/">Full archive ↗</a></div>}
+</section>
+
+<script>
+	import { matchesWriting } from '../utils/writing-filter';
+
+	const controls = document.querySelector<HTMLElement>('[data-writing-controls]');
+	const results = document.querySelector<HTMLElement>('[data-writing-results]');
+	const input = controls?.querySelector<HTMLInputElement>('[data-writing-query]');
+	const summary = controls?.querySelector<HTMLElement>('[data-writing-summary]');
+	if (controls && results && input && summary) {
+		const buttons = [...controls.querySelectorAll<HTMLButtonElement>('[data-writing-topic]')];
+		const rows = [...results.querySelectorAll<HTMLAnchorElement>('[data-article-link]')];
+		const url = new URL(location.href);
+		const savedTopic = url.searchParams.get('topic');
+	let topic = buttons.find((button) => button.dataset.writingTopic === savedTopic)?.dataset.writingTopic ?? 'all';
+		input.value = url.searchParams.get('q') ?? '';
+		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+		let animation: Animation | undefined;
+
+		const update = (writeUrl: boolean, animate: boolean) => {
+			const query = input.value;
+			let count = 0;
+			for (const row of rows) {
+				row.hidden = !matchesWriting(topic, query, row.dataset.topic ?? '', row.dataset.articleText ?? '');
+				if (!row.hidden) count++;
+			}
+			for (const button of buttons) {
+				const selected = button.dataset.writingTopic === topic;
+				button.classList.toggle('active', selected);
+				button.setAttribute('aria-pressed', String(selected));
+			}
+			summary.textContent = count ? `${count} ${count === 1 ? 'article' : 'articles'}` : 'No matches. Try another topic or search term.';
+			if (writeUrl) {
+				if (topic === 'all') url.searchParams.delete('topic'); else url.searchParams.set('topic', topic);
+				if (query.trim()) url.searchParams.set('q', query.trim()); else url.searchParams.delete('q');
+				history.replaceState(history.state, '', url);
+			}
+			if (animate && !reducedMotion.matches) {
+				animation?.cancel();
+				animation = results.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' });
+			}
+		};
+
+		for (const button of buttons) {
+			button.addEventListener('click', () => {
+				const next = button.dataset.writingTopic ?? 'all';
+				if (next === topic) return;
+				topic = next;
+				update(true, true);
+			});
+		}
+		input.addEventListener('input', () => update(true, false));
+		update(false, false);
+	}
+</script>

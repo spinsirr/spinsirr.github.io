@@ -5,14 +5,14 @@ const title = 'Search | Spencer Zhao';
 const description = 'Search Spencer Zhao’s writing and research notes.';
 ---
 
-<SiteLayout {title} {description}>
+<SiteLayout {title} {description} portfolioHeader>
 		<main id="main-content" class="search-page wrap">
 			<header>
 				<p class="eyebrow">Full-text index</p>
 				<h1>Find a note.</h1>
 				<p>Searches titles, summaries, headings, and the complete article text.</p>
 			</header>
-			<form data-search-form role="search">
+			<form data-search-form data-shared-search role="search">
 				<label class="sr-only" for="query">Search the archive</label>
 				<span aria-hidden="true">⌕</span>
 				<input id="query" name="q" type="search" placeholder="memory boundaries, OAuth, agent tools…" autocomplete="off" />

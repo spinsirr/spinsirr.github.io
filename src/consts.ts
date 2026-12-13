@@ -30,24 +30,6 @@ export const STATS = [
 	{ value: githubStats.joinedYear.toString(), label: 'on GitHub since' },
 ];
 
-export const WHATIDO = [
-	{
-		n: '01',
-		title: 'CoreSpeed',
-		body: 'I co-founded CoreSpeed. The current product gives AI agents managed app access, built-in tools, memory, and approval controls.',
-	},
-	{
-		n: '02',
-		title: 'Backend & infrastructure',
-		body: 'My work spans service APIs, gateways, app access, usage metering, and billing across CoreSpeed products.',
-	},
-	{
-		n: '03',
-		title: 'Memory research & open source',
-		body: 'Lore measures the gap between retrieving the right record and sending the right evidence to the model. I also maintain Zypher Agent.',
-	},
-];
-
 export type SocialIcon = 'github' | 'x' | 'linkedin' | 'email';
 export interface Social {
 	name: string;

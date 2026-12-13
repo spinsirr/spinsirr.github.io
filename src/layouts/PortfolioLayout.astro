@@ -1,0 +1,46 @@
+---
+import type { ComponentProps } from 'astro/types';
+import CommandPalette from '../components/CommandPalette.astro';
+import PortfolioHeader from '../components/PortfolioHeader.astro';
+import { CONTACT_PATH, PROFILE, SOCIALS } from '../consts';
+import SiteLayout from './SiteLayout.astro';
+
+type Props = ComponentProps<typeof SiteLayout>;
+
+const year = new Date().getFullYear();
+const x = SOCIALS.find(({ icon }) => icon === 'x')!;
+---
+
+<SiteLayout {...Astro.props}>
+	<Fragment slot="header" />
+	<div class="portfolio-stage">
+		<div class="portfolio">
+			<PortfolioHeader />
+			<main id="main-content" tabindex="-1"><slot /></main>
+			<footer id="contact">
+				<small>© {year} {PROFILE.name}</small>
+				<a href={CONTACT_PATH}>{PROFILE.email} <span aria-hidden="true">↗</span></a>
+				<a href={x.href} target="_blank" rel="noopener">X <span aria-hidden="true">↗</span></a>
+				<a href="/rss.xml">RSS <span aria-hidden="true">↗</span></a>
+			</footer>
+		</div>
+	</div>
+	<CommandPalette />
+	<Fragment slot="footer" />
+</SiteLayout>
+
+<script>
+	const portfolio = document.querySelector<HTMLElement>('.portfolio');
+	let pressed: HTMLElement | null = null;
+	portfolio?.addEventListener('pointerdown', (event) => {
+		if (event.pointerType !== 'touch' || !event.isPrimary || !(event.target instanceof Element)) return;
+		pressed = event.target.closest<HTMLElement>('.portfolio-card, .toggle, .filters button');
+		pressed?.setAttribute('data-pressed', '');
+	});
+	const clearPress = () => {
+		pressed?.removeAttribute('data-pressed');
+		pressed = null;
+	};
+	window.addEventListener('pointerup', clearPress);
+	window.addEventListener('pointercancel', clearPress);
+</script>
