@@ -8,5 +8,11 @@ const description = 'Notes on what I build, learn, and notice along the way.';
 ---
 
 <PortfolioLayout {title} {description}>
+	<Fragment slot="head">
+		<script>
+			// WebKit needs the filtered rows before it captures the page transition.
+			import '../../scripts/writing';
+		</script>
+	</Fragment>
 	<PortfolioWriting />
 </PortfolioLayout>

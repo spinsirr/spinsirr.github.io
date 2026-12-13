@@ -164,6 +164,7 @@ const items = [
 		};
 
 		const open = () => {
+			if (document.querySelector('dialog:modal')) return;
 			previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
 				? document.activeElement
 				: triggers[0] ?? null;
@@ -204,18 +205,25 @@ const items = [
 					e.preventDefault();
 					first.focus();
 				}
-			} else if (e.key === 'ArrowDown') {
+			} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 				e.preventDefault();
-				setActive(active + 1);
-			} else if (e.key === 'ArrowUp') {
+				setActive(active + (e.key === 'ArrowDown' ? 1 : -1));
+				if (e.target !== input) visible()[active]?.querySelector('a')?.focus();
+			} else if (e.key === 'Enter' && e.target === input) {
 				e.preventDefault();
-				setActive(active - 1);
-			} else if (e.key === 'Enter') {
-				e.preventDefault();
-				(visible()[active]?.querySelector('a') as HTMLAnchorElement | undefined)?.click();
+				visible()[active]?.querySelector('a')?.click();
 			}
 		});
 
+		list.addEventListener('focusin', (event) => {
+			const link = event.target;
+			if (!(link instanceof HTMLAnchorElement)) return;
+			const index = visible().findIndex((li) => li.contains(link));
+			if (index !== active) setActive(index);
+		});
+		window.addEventListener('pagehide', () => {
+			if (!cmdk.hidden) close();
+		});
 		input.addEventListener('input', filter);
 		cmdk.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
 		triggers.forEach((trigger) => trigger.addEventListener('click', open));
