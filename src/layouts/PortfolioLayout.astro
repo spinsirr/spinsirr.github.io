@@ -6,6 +6,7 @@ type Props = Omit<ComponentProps<typeof SiteLayout>, 'primary'>;
 ---
 
 <SiteLayout {...Astro.props} primary>
+	<slot name="head" slot="head" />
 	<main id="main-content" tabindex="-1"><slot /></main>
 </SiteLayout>
 
