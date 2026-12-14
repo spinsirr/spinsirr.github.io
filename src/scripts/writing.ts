@@ -59,11 +59,10 @@ function initWriting(url: URL) {
 		}
 	};
 
-	for (const [index, button] of buttons.entries()) {
+	for (const button of buttons) {
 		button.addEventListener('click', () => {
 			const next = button.dataset.writingTopic ?? 'all';
 			if (next === topic) return;
-			const previous = buttons.findIndex((item) => item.dataset.writingTopic === topic);
 			const start = indicator.getBoundingClientRect();
 			settleIndicator();
 			resultsMotion?.cancel();
@@ -78,8 +77,7 @@ function initWriting(url: URL) {
 				{ transform: 'none' },
 			], timing);
 			labelMotion = button.animate([{ color: 'var(--ink)' }, { color: 'var(--ink)', offset: .55 }, { color: 'white' }], { duration: timing.duration });
-			const offset = index > previous ? -14 : 14;
-			resultsMotion = results.animate([{ opacity: .58, translate: `${offset}px 0` }, { opacity: 1, translate: 'none' }], timing);
+			resultsMotion = results.animate([{ opacity: .58 }, { opacity: 1 }], timing);
 		});
 	}
 	input.addEventListener('input', () => {
