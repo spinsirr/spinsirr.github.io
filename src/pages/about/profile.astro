@@ -17,7 +17,7 @@ const projectUrl = (name: string) => {
 ---
 
 <SiteLayout {title} {description} headerTools>
-		<main id="main-content" tabindex="-1">
+		<main id="main-content" transition:name={Astro.url.pathname} transition:animate="fade" tabindex="-1">
 			<header class="hero wrap">
 				<div class="hero-meta">
 					<span>About / {PROFILE.name}</span>

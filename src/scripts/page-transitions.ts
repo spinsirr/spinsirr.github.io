@@ -1,5 +1,3 @@
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
 function markSearchTarget() {
 	const target = document.querySelector<HTMLElement>('[data-shared-search]');
 	if (!target) return;
@@ -21,7 +19,6 @@ document.addEventListener('astro:before-swap', ({ newDocument, navigationType })
 	const { theme, searchTransition } = document.documentElement.dataset;
 	if (theme) root.dataset.theme = theme;
 	if (searchTransition !== undefined) root.dataset.searchTransition = '';
-	if (!reducedMotion.matches) root.dataset.pageIn = '';
 
 	const back = newDocument.querySelector<HTMLAnchorElement>('[data-return-to-writing]');
 	if (back && navigationType !== 'traverse' && location.pathname.replace(/\/$/, '') === '/blog') {

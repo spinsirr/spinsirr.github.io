@@ -2,56 +2,19 @@ html:has([data-article-link]:target) {
 	scroll-behavior: auto;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	:root,
-	.portfolio-header {
-		view-transition-name: none;
-	}
-
-	::view-transition {
-		pointer-events: none;
-	}
-
-	::view-transition-group(*) {
-		animation-duration: 280ms;
-		animation-timing-function: cubic-bezier(.2, .8, .2, 1);
-	}
-
-	:root[data-astro-transition] .portfolio-primary .nav-indicator {
-		view-transition-name: nav-indicator;
-	}
-
-	:root[data-astro-transition][data-search-transition] [data-search-visible] {
-		view-transition-name: writing-search;
-	}
-
-	::view-transition-new(nav-indicator) {
-		animation: none;
-	}
-
-	::view-transition-old(nav-indicator) {
-		display: none;
-	}
-
-	::view-transition-group(nav-indicator) {
-		animation-duration: 210ms;
-		animation-timing-function: ease-in-out;
-	}
-
-	:root[data-page-in] .portfolio main {
-		animation: portfolio-page-in 210ms ease-out;
-	}
+/* Chrome can send a second click to the root while it captures the new page. */
+:root[data-astro-transition],
+::view-transition {
+	pointer-events: none;
 }
 
-@keyframes portfolio-page-in {
-	from { opacity: .58; }
-	to { opacity: 1; }
+:root[data-astro-transition] body {
+	pointer-events: auto;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	::view-transition-group(*),
-	::view-transition-old(*),
-	::view-transition-new(*) {
-		animation: none;
-	}
+:root,
+.portfolio-secondary .nav-indicator,
+:root:not([data-search-transition]) [data-shared-search],
+:root [data-shared-search]:not([data-search-visible]) {
+	view-transition-name: none;
 }
