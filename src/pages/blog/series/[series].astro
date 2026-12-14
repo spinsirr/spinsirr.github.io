@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 
 const { posts } = Astro.props;
 const series = posts[0].data.series!;
-const title = `${series.title} | Spencer Zhao`;
+const title = `${series.title} series | Spencer Zhao`;
 const description = `A numbered series on ${series.title.toLowerCase()}.`;
 ---
 
