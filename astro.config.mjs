@@ -21,7 +21,9 @@ export default defineConfig({
 			themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
 		}),
 		mdx(),
-		sitemap(),
+		sitemap({
+			filter: (page) => !/^\/search\/?$/.test(new URL(page).pathname),
+		}),
 	],
 	fonts: [
 		{

@@ -7,6 +7,7 @@ const description = 'Search Spencer Zhao’s writing and research notes.';
 ---
 
 <SiteLayout {title} {description}>
+		<meta slot="head" name="robots" content="noindex" />
 		<main id="main-content" transition:name={Astro.url.pathname} transition:animate="fade" tabindex="-1" class="search-page wrap">
 			<header>
 				<p class="eyebrow">Full-text index</p>

@@ -7,7 +7,7 @@ import { projectLink } from '../../data/portfolio-projects';
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
 
 const title = `About | ${PROFILE.name}`;
-const description = `${PROFILE.fullName} is a CoreSpeed cofounder with an M.S. in Computer Engineering from UC Irvine, building backend infrastructure and products.`;
+const description = `${PROFILE.name} works on the gateway and billing systems for AI agents at ${PROFILE.company}. He also maintains Zypher Agent, an open-source TypeScript framework.`;
 const socialLinks = SOCIALS.filter(({ icon }) => icon === 'github' || icon === 'linkedin');
 const tools = STACK.flatMap(({ items }) => items);
 const groups = [

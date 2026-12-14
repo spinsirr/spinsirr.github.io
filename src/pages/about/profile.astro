@@ -6,7 +6,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import { CONTACT_PATH, PROFILE, PROJECTS, SOCIALS, STACK, STATS } from '../../consts';
 
 const title = `Full profile | ${PROFILE.name}`;
-const description = `${PROFILE.fullName} is a CoreSpeed cofounder with an M.S. in Computer Engineering from UC Irvine, building backend infrastructure and products.`;
+const description = `${PROFILE.fullName} is a ${PROFILE.company} cofounder with an M.S. in Computer Engineering from UC Irvine. His projects include Lore, Fixo, and BuildLog.`;
 const socialLinks = SOCIALS.filter((social) => social.icon !== 'email');
 
 const projectUrl = (name: string) => {
