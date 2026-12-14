@@ -22,7 +22,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 	{!featured && (
 		<div data-writing-controls>
 			<div class="filters" role="group" aria-label="Filter articles" data-writing-topics>
-				{WRITING_TOPICS.map((topic) => <button type="button" class:list={{ active: topic === 'All' }} aria-pressed={topic === 'All'} data-writing-topic={topic.toLowerCase()}>{topic}</button>)}
+				{WRITING_TOPICS.map((topic) => <button type="button" aria-pressed={topic === 'All'} data-writing-topic={topic.toLowerCase()}>{topic}</button>)}
 				<input type="search" placeholder="Search articles" aria-label="Search articles" data-writing-query />
 			</div>
 			<div class="sum" role="status" data-writing-summary>{posts.length} articles</div>
