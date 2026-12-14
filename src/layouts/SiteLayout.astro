@@ -15,6 +15,12 @@ const { primary = false, headerTools = false, ...head } = Astro.props;
 <!doctype html>
 <html lang="en">
 	<head>
+		<style is:inline>
+			/* Chrome checks the opt-in before external styles can finish loading. */
+			@media (prefers-reduced-motion: no-preference) {
+				@view-transition { navigation: auto; }
+			}
+		</style>
 		<BaseHead {...head} />
 		<slot name="head" />
 		<script>

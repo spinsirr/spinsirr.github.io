@@ -129,11 +129,14 @@ const items = [
 </style>
 
 <script>
-	const cmdk = document.getElementById('cmdk');
-	const input = document.getElementById('cmdk-input') as HTMLInputElement | null;
-	const list = document.getElementById('cmdk-list');
-
-	if (cmdk && input && list) {
+	function initCommandPalette() {
+		const cmdk = document.getElementById('cmdk');
+		const input = document.getElementById('cmdk-input') as HTMLInputElement | null;
+		const list = document.getElementById('cmdk-list');
+		if (!cmdk || !input || !list) return;
+		const controller = new AbortController();
+		const { signal } = controller;
+		document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
 		let active = 0;
 		let previousFocus: HTMLElement | null = null;
 		const background = [...document.body.children].filter((element) => element !== cmdk);
@@ -213,7 +216,7 @@ const items = [
 				e.preventDefault();
 				visible()[active]?.querySelector('a')?.click();
 			}
-		});
+		}, { signal });
 
 		list.addEventListener('focusin', (event) => {
 			const link = event.target;
@@ -223,9 +226,12 @@ const items = [
 		});
 		window.addEventListener('pagehide', () => {
 			if (!cmdk.hidden) close();
-		});
+		}, { signal });
 		input.addEventListener('input', filter);
 		cmdk.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
 		triggers.forEach((trigger) => trigger.addEventListener('click', open));
 	}
+
+	initCommandPalette();
+	document.addEventListener('astro:after-swap', initCommandPalette);
 </script>

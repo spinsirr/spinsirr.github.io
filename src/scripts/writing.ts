@@ -1,11 +1,14 @@
 import { matchesWriting } from '../utils/writing-filter';
 
-const controls = document.querySelector<HTMLElement>('[data-writing-controls]');
-const filters = controls?.querySelector<HTMLElement>('[data-writing-topics]');
-const results = document.querySelector<HTMLElement>('[data-writing-results]');
-const input = controls?.querySelector<HTMLInputElement>('[data-writing-query]');
-const summary = controls?.querySelector<HTMLElement>('[data-writing-summary]');
-if (filters && results && input && summary) {
+function initWriting() {
+	const controls = document.querySelector<HTMLElement>('[data-writing-controls]');
+	const filters = controls?.querySelector<HTMLElement>('[data-writing-topics]');
+	const results = document.querySelector<HTMLElement>('[data-writing-results]');
+	const input = controls?.querySelector<HTMLInputElement>('[data-writing-query]');
+	const summary = controls?.querySelector<HTMLElement>('[data-writing-summary]');
+	if (!filters || !results || !input || !summary) return;
+	const controller = new AbortController();
+	const { signal } = controller;
 	const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-writing-topic]')];
 	const rows = [...results.querySelectorAll<HTMLAnchorElement>('[data-article-link]')];
 	const url = new URL(location.href);
@@ -25,12 +28,17 @@ if (filters && results && input && summary) {
 		indicatorMotion?.cancel();
 		labelMotion?.cancel();
 	};
-	if ('ResizeObserver' in window) new ResizeObserver(settleIndicator).observe(filters);
+	const resize = new ResizeObserver(settleIndicator);
+	resize.observe(filters);
+	document.addEventListener('astro:before-swap', () => {
+		resize.disconnect();
+		controller.abort();
+	}, { once: true });
 	reducedMotion.addEventListener?.('change', () => {
 		if (!reducedMotion.matches) return;
 		settleIndicator();
 		resultsMotion?.cancel();
-	});
+	}, { signal });
 
 	const update = (writeUrl: boolean) => {
 		const query = input.value;
@@ -93,7 +101,7 @@ if (filters && results && input && summary) {
 		if (writingKeyboardRow || history.state?.writingKeyboardRow || (article && location.hash)) {
 			history.replaceState({ ...history.state, writingKeyboardRow }, '', location.pathname + location.search);
 		}
-	});
+	}, { signal });
 
 	window.addEventListener('pageshow', (event) => {
 		const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
@@ -102,5 +110,8 @@ if (filters && results && input && summary) {
 			const rowId: unknown = history.state?.writingKeyboardRow;
 			rows.find((row) => row.id === rowId && !row.hidden)?.focus({ preventScroll: true });
 		});
-	});
+	}, { signal });
 }
+
+initWriting();
+document.addEventListener('astro:after-swap', initWriting);

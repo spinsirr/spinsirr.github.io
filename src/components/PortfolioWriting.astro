@@ -33,7 +33,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-di
 			const preview = WRITING_PREVIEWS[post.id];
 			const date = dateFormat.format(post.data.pubDate);
 			return (
-				<a class="row" id={`writing-${post.id}`} href={`/blog/${post.id}/`} data-article-link={post.id} data-topic={preview?.topic ?? 'engineering'} data-article-text={`${date} ${preview?.title ?? ''} ${preview?.summary ?? ''} ${post.id} ${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}>
+				<a data-astro-reload class="row" id={`writing-${post.id}`} href={`/blog/${post.id}/`} data-article-link={post.id} data-topic={preview?.topic ?? 'engineering'} data-article-text={`${date} ${preview?.title ?? ''} ${preview?.summary ?? ''} ${post.id} ${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}>
 					<time datetime={post.data.pubDate.toISOString()}>{date}</time>
 					<div><b>{preview?.title ?? post.data.title}</b><p>{preview?.summary ?? post.data.description}</p></div>
 					<ArrowUpRight />
