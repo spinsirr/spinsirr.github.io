@@ -6,14 +6,14 @@
 
 <script>
 	const root = document.documentElement;
-	const btn = document.getElementById('theme-toggle');
-	const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-	const syncThemeColor = () => {
+	function syncThemeColor() {
+		const btn = document.getElementById('theme-toggle');
+		const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 		if (themeColor) themeColor.content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
 		btn?.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Use light theme' : 'Use dark theme');
-	};
-	syncThemeColor();
-	btn?.addEventListener('click', () => {
+	}
+
+	function toggleTheme() {
 		const dark = root.dataset.theme === 'dark';
 		if (dark) {
 			delete root.dataset.theme;
@@ -23,6 +23,10 @@
 			localStorage.setItem('theme', 'dark');
 		}
 		syncThemeColor();
-	});
+	}
 
+	document.addEventListener('astro:page-load', () => {
+		document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+		syncThemeColor();
+	});
 </script>

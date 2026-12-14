@@ -56,6 +56,7 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 	{projectIds.map((id) => {
 		const project = PORTFOLIO_PROJECTS[id];
 		const related = relatedLinks[id];
+		const external = project.source && new URL(project.source.href, Astro.url).origin !== Astro.url.origin;
 		return (
 			<dialog class="project-dialog" id={`project-${id}`} aria-labelledby={`project-name-${id}`}>
 				<div class="project-art">
@@ -66,7 +67,7 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 					<p>{project.detail}</p>
 					{project.source && (
 						<div class="project-sources">
-							<a href={project.source.href} target="_blank" rel="noopener">{project.source.label} <ArrowUpRight /></a>
+							<a href={project.source.href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>{project.source.label} <ArrowUpRight /></a>
 							{related && <a href={related.href} target="_blank" rel="noopener">{related.label} <ArrowUpRight /></a>}
 						</div>
 					)}

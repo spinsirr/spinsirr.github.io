@@ -422,11 +422,13 @@ const projectUrl = (name: string) => {
 			}
 		</style>
 		<script>
-			const copyEmail = document.querySelector<HTMLButtonElement>('[data-copy-email]');
-			const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
-			const emailAddress = document.querySelector<HTMLElement>('[data-email-address]');
+			document.addEventListener('click', async (event) => {
+				if (!(event.target instanceof Element)) return;
+				const copyEmail = event.target.closest<HTMLButtonElement>('button[data-copy-email]');
+				if (!copyEmail) return;
 
-			copyEmail?.addEventListener('click', async () => {
+				const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+				const emailAddress = document.querySelector<HTMLElement>('[data-email-address]');
 				const address = copyEmail.dataset.email;
 				if (!address || !copyStatus) return;
 

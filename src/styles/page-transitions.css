@@ -17,8 +17,12 @@ html:has([data-article-link]:target) {
 		animation-timing-function: cubic-bezier(.2, .8, .2, 1);
 	}
 
-	:root[data-astro-transition] .nav-indicator {
+	:root[data-astro-transition] .portfolio-primary .nav-indicator {
 		view-transition-name: nav-indicator;
+	}
+
+	:root[data-astro-transition][data-search-transition] [data-search-visible] {
+		view-transition-name: writing-search;
 	}
 
 	::view-transition-new(nav-indicator) {

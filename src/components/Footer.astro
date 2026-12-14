@@ -19,7 +19,7 @@ const x = SOCIALS.find(({ icon }) => icon === 'x')!;
 			<small>© {year} {secondary ? PROFILE.fullName : PROFILE.name}</small>
 			<a href={CONTACT_PATH}>{PROFILE.email} <ArrowUpRight /></a>
 			<a href={x.href} target="_blank" rel="noopener">X <ArrowUpRight /></a>
-			<a href="/rss.xml">RSS <ArrowUpRight /></a>
+			<a data-astro-reload href="/rss.xml">RSS <ArrowUpRight /></a>
 		</>
 	)}
 	{secondary && (
@@ -36,11 +36,11 @@ const x = SOCIALS.find(({ icon }) => icon === 'x')!;
 					<>
 						<a href={CONTACT_PATH}>{PROFILE.email} <ArrowUpRight /></a>
 						<a href={x.href} target="_blank" rel="noopener">X <ArrowUpRight /></a>
-						<a href="/rss.xml">RSS <ArrowUpRight /></a>
+						<a data-astro-reload href="/rss.xml">RSS <ArrowUpRight /></a>
 					</>
 				)}
 			</SocialLinks>
-			<small class="footer-attribution"><a href="/llms.txt">llms.txt</a> · Built with Astro</small>
+			<small class="footer-attribution"><a data-astro-reload href="/llms.txt">llms.txt</a> · Built with Astro</small>
 		</div>
 	)}
 </footer>

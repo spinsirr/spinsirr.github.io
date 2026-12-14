@@ -69,11 +69,12 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 </style>
 
 <script>
-	const links = [...document.querySelectorAll<HTMLElement>('[data-toc-link]')];
-	const headings = links
-		.map((link) => document.getElementById(link.dataset.tocLink ?? ''))
-		.filter((heading): heading is HTMLElement => Boolean(heading));
-	if (links.length && headings.length) {
+	function initTableOfContents() {
+		const links = [...document.querySelectorAll<HTMLElement>('[data-toc-link]')];
+		const headings = links
+			.map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+			.filter((heading): heading is HTMLElement => Boolean(heading));
+		if (!headings.length) return;
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
@@ -84,5 +85,9 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			{ rootMargin: '-18% 0px -72% 0px' },
 		);
 		headings.forEach((heading) => observer.observe(heading));
+		document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
 	}
+
+	initTableOfContents();
+	document.addEventListener('astro:after-swap', initTableOfContents);
 </script>
