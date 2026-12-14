@@ -14,27 +14,7 @@ function initWriting(url: URL) {
 	const savedTopic = url.searchParams.get('topic');
 	let topic = buttons.find((button) => button.dataset.writingTopic === savedTopic)?.dataset.writingTopic ?? 'all';
 	input.value = url.searchParams.get('q') ?? '';
-	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-	let indicatorMotion: Animation | undefined;
-	let labelMotion: Animation | undefined;
-	const indicator = document.createElement('span');
-	indicator.className = 'topic-indicator';
-	indicator.setAttribute('aria-hidden', 'true');
-	buttons.find((button) => button.dataset.writingTopic === topic)?.prepend(indicator);
-	filters.dataset.slidingIndicator = '';
-	const settleIndicator = () => {
-		indicatorMotion?.cancel();
-		labelMotion?.cancel();
-	};
-	const resize = new ResizeObserver(settleIndicator);
-	resize.observe(filters);
-	document.addEventListener('astro:before-swap', () => {
-		resize.disconnect();
-		controller.abort();
-	}, { once: true });
-	reducedMotion.addEventListener?.('change', () => {
-		if (reducedMotion.matches) settleIndicator();
-	}, { signal });
+	document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
 
 	const update = (writeUrl: boolean) => {
 		const query = input.value;
@@ -44,9 +24,7 @@ function initWriting(url: URL) {
 			if (!row.hidden) count++;
 		}
 		for (const button of buttons) {
-			const selected = button.dataset.writingTopic === topic;
-			button.classList.toggle('active', selected);
-			button.setAttribute('aria-pressed', String(selected));
+			button.setAttribute('aria-pressed', String(button.dataset.writingTopic === topic));
 		}
 		summary.textContent = count ? `${count} ${count === 1 ? 'article' : 'articles'}` : 'No matches. Try another topic or search term.';
 		if (writeUrl) {
@@ -60,19 +38,8 @@ function initWriting(url: URL) {
 		button.addEventListener('click', () => {
 			const next = button.dataset.writingTopic ?? 'all';
 			if (next === topic) return;
-			const start = indicator.getBoundingClientRect();
-			settleIndicator();
 			topic = next;
 			update(true);
-			button.prepend(indicator);
-			if (reducedMotion.matches || !indicator.animate) return;
-			const end = indicator.getBoundingClientRect();
-			const timing = { duration: 200, easing: 'cubic-bezier(.25, .1, .25, 1)' };
-			indicatorMotion = indicator.animate([
-				{ transform: `translate(${start.x - end.x}px, ${start.y - end.y}px) scale(${start.width / end.width}, ${start.height / end.height})` },
-				{ transform: 'none' },
-			], timing);
-			labelMotion = button.animate([{ color: 'var(--ink)' }, { color: 'var(--ink)', offset: .55 }, { color: 'white' }], { duration: timing.duration });
 		});
 	}
 	input.addEventListener('input', () => update(true));
