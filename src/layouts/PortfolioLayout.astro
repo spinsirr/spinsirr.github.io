@@ -1,19 +1,38 @@
 ---
 import type { ComponentProps } from 'astro/types';
+import { ClientRouter } from 'astro:transitions';
 import SiteLayout from './SiteLayout.astro';
 
 type Props = Omit<ComponentProps<typeof SiteLayout>, 'primary'>;
 ---
 
 <SiteLayout {...Astro.props} primary>
-	<slot name="head" slot="head" />
+	<Fragment slot="head">
+		{/* Apply Writing filters before the router restores scroll. */}
+		<slot name="head" />
+		<ClientRouter fallback="swap" />
+	</Fragment>
 	<main id="main-content" tabindex="-1"><slot /></main>
 </SiteLayout>
 
 <script>
-	const portfolio = document.querySelector<HTMLElement>('.portfolio');
+	import { NAV } from '../consts';
+
+	document.addEventListener('astro:before-preparation', (event) => {
+		// Let the browser handle articles, search, and other pages outside the four tabs.
+		const path = event.to.pathname.replace(/\/$/, '') || '/';
+		if (!NAV.some(({ href }) => href === path)) event.preventDefault();
+	});
+
+	document.addEventListener('astro:before-swap', ({ newDocument }) => {
+		const root = newDocument.documentElement;
+		root.classList.add('anim');
+		if (document.documentElement.dataset.theme) root.dataset.theme = document.documentElement.dataset.theme;
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.pageIn = '';
+	});
+
 	let pressed: HTMLElement | null = null;
-	portfolio?.addEventListener('pointerdown', (event) => {
+	document.addEventListener('pointerdown', (event) => {
 		if (event.pointerType !== 'touch' || !event.isPrimary || !(event.target instanceof Element)) return;
 		pressed = event.target.closest<HTMLElement>('.portfolio-card, .filters button');
 		pressed?.setAttribute('data-pressed', '');
@@ -22,6 +41,7 @@ type Props = Omit<ComponentProps<typeof SiteLayout>, 'primary'>;
 		pressed?.removeAttribute('data-pressed');
 		pressed = null;
 	};
+	document.addEventListener('astro:before-swap', clearPress);
 	window.addEventListener('pointerup', clearPress);
 	window.addEventListener('pointercancel', clearPress);
 </script>

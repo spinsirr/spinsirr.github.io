@@ -82,71 +82,84 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 <script>
 	import { printDots } from '../scripts/project-print-dots';
 
-	const showcase = document.querySelector('.project-showcase');
-	const visible = new Set<HTMLCanvasElement>();
-	const pending = new Set<HTMLCanvasElement>();
-	let dialogArt: HTMLCanvasElement | undefined;
-	let frame = 0;
+	function initProjects() {
+		const showcase = document.querySelector('.project-showcase');
+		if (!showcase) return;
+		const visible = new Set<HTMLCanvasElement>();
+		const pending = new Set<HTMLCanvasElement>();
+		let dialogArt: HTMLCanvasElement | undefined;
+		let frame = 0;
 
-	function drawNext() {
-		frame = 0;
-		const canvas = dialogArt && pending.has(dialogArt) ? dialogArt : pending.values().next().value;
-		if (!canvas) return;
-		pending.delete(canvas);
-		printDots(canvas);
-		if (pending.size) frame = requestAnimationFrame(drawNext);
-	}
-
-	function queue(canvas: HTMLCanvasElement) {
-		if (!visible.has(canvas)) return;
-		pending.add(canvas);
-		if (!frame) frame = requestAnimationFrame(drawNext);
-	}
-
-	const resize = new ResizeObserver((entries) => {
-		for (const { target } of entries) if (target instanceof HTMLCanvasElement) queue(target);
-	});
-
-	function watch(canvas: HTMLCanvasElement, show: boolean) {
-		if (show) {
-			visible.add(canvas);
-			resize.observe(canvas);
-			queue(canvas);
-		} else {
-			visible.delete(canvas);
+		function drawNext() {
+			frame = 0;
+			const canvas = dialogArt && pending.has(dialogArt) ? dialogArt : pending.values().next().value;
+			if (!canvas) return;
 			pending.delete(canvas);
-			resize.unobserve(canvas);
+			printDots(canvas);
+			if (pending.size) frame = requestAnimationFrame(drawNext);
 		}
-	}
 
-	const cards = new IntersectionObserver((entries) => {
-		for (const { target, isIntersecting } of entries) {
-			if (target instanceof HTMLCanvasElement) watch(target, isIntersecting);
+		function queue(canvas: HTMLCanvasElement) {
+			if (!visible.has(canvas)) return;
+			pending.add(canvas);
+			if (!frame) frame = requestAnimationFrame(drawNext);
 		}
-	}, { rootMargin: '120px' });
-	showcase?.querySelectorAll<HTMLCanvasElement>('.project-tile canvas').forEach((canvas) => cards.observe(canvas));
-	window.addEventListener('resize', () => visible.forEach(queue));
 
-	showcase?.addEventListener('click', (event) => {
-		if (!(event.target instanceof Element)) return;
-		const trigger = event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]');
-		if (!trigger) return;
-		const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
-		if (dialog instanceof HTMLDialogElement) {
-			trigger.focus({ preventScroll: true });
-			dialog.showModal();
-			const canvas = dialog.querySelector('canvas');
-			if (canvas) {
-				dialogArt = canvas;
-				watch(canvas, true);
-				dialog.addEventListener('close', () => {
-					if (dialog.open) return;
-					watch(canvas, false);
-					if (dialogArt === canvas) dialogArt = undefined;
-				}, { once: true });
+		const resize = new ResizeObserver((entries) => {
+			for (const { target } of entries) if (target instanceof HTMLCanvasElement) queue(target);
+		});
+
+		function watch(canvas: HTMLCanvasElement, show: boolean) {
+			if (show) {
+				visible.add(canvas);
+				resize.observe(canvas);
+				queue(canvas);
+			} else {
+				visible.delete(canvas);
+				pending.delete(canvas);
+				resize.unobserve(canvas);
 			}
 		}
-	});
+
+		const cards = new IntersectionObserver((entries) => {
+			for (const { target, isIntersecting } of entries) {
+				if (target instanceof HTMLCanvasElement) watch(target, isIntersecting);
+			}
+		}, { rootMargin: '120px' });
+		showcase.querySelectorAll<HTMLCanvasElement>('.project-tile canvas').forEach((canvas) => cards.observe(canvas));
+		const redraw = () => visible.forEach(queue);
+		window.addEventListener('resize', redraw);
+		document.addEventListener('astro:before-swap', () => {
+			cancelAnimationFrame(frame);
+			cards.disconnect();
+			resize.disconnect();
+			window.removeEventListener('resize', redraw);
+		}, { once: true });
+
+		showcase.addEventListener('click', (event) => {
+			if (!(event.target instanceof Element)) return;
+			const trigger = event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+			if (!trigger) return;
+			const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+			if (dialog instanceof HTMLDialogElement) {
+				trigger.focus({ preventScroll: true });
+				dialog.showModal();
+				const canvas = dialog.querySelector('canvas');
+				if (canvas) {
+					dialogArt = canvas;
+					watch(canvas, true);
+					dialog.addEventListener('close', () => {
+						if (dialog.open) return;
+						watch(canvas, false);
+						if (dialogArt === canvas) dialogArt = undefined;
+					}, { once: true });
+				}
+			}
+		});
+	}
+
+	initProjects();
+	document.addEventListener('astro:after-swap', initProjects);
 </script>
 
 <style>

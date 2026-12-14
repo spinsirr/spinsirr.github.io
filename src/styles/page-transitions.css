@@ -1,7 +1,3 @@
-@view-transition {
-	navigation: auto;
-}
-
 html:has([data-article-link]:target) {
 	scroll-behavior: auto;
 }
@@ -19,6 +15,10 @@ html:has([data-article-link]:target) {
 	::view-transition-group(*) {
 		animation-duration: 280ms;
 		animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+	}
+
+	:root[data-astro-transition] .nav-indicator {
+		view-transition-name: nav-indicator;
 	}
 
 	::view-transition-new(nav-indicator) {
@@ -45,10 +45,6 @@ html:has([data-article-link]:target) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	@view-transition {
-		navigation: none;
-	}
-
 	::view-transition-group(*),
 	::view-transition-old(*),
 	::view-transition-new(*) {
