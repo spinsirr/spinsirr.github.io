@@ -1,5 +1,6 @@
 ---
 import type { ComponentProps } from 'astro/types';
+import { ClientRouter } from 'astro:transitions';
 import BaseHead from '../components/BaseHead.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
@@ -15,14 +16,10 @@ const { primary = false, headerTools = false, ...head } = Astro.props;
 <!doctype html>
 <html lang="en">
 	<head>
-		<style is:inline>
-			/* Chrome checks the opt-in before external styles can finish loading. */
-			@media (prefers-reduced-motion: no-preference) {
-				@view-transition { navigation: auto; }
-			}
-		</style>
 		<BaseHead {...head} />
+		{/* Apply Writing filters before the router restores scroll. */}
 		<slot name="head" />
+		<ClientRouter fallback="swap" />
 		<script>
 			import '../scripts/page-transitions';
 
@@ -33,7 +30,12 @@ const { primary = false, headerTools = false, ...head } = Astro.props;
 					observer.unobserve(entry.target);
 				}
 			}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-			document.querySelectorAll('main section:not([data-no-reveal])').forEach((section) => observer.observe(section));
+			function observeSections() {
+				observer.disconnect();
+				document.querySelectorAll('main section:not([data-no-reveal])').forEach((section) => observer.observe(section));
+			}
+			observeSections();
+			document.addEventListener('astro:after-swap', observeSections);
 		</script>
 	</head>
 	<body class={primary ? 'portfolio-primary-page' : 'portfolio-secondary-page'}>

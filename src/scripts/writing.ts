@@ -1,6 +1,6 @@
 import { matchesWriting } from '../utils/writing-filter';
 
-function initWriting() {
+function initWriting(url: URL) {
 	const controls = document.querySelector<HTMLElement>('[data-writing-controls]');
 	const filters = controls?.querySelector<HTMLElement>('[data-writing-topics]');
 	const results = document.querySelector<HTMLElement>('[data-writing-results]');
@@ -11,7 +11,6 @@ function initWriting() {
 	const { signal } = controller;
 	const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-writing-topic]')];
 	const rows = [...results.querySelectorAll<HTMLAnchorElement>('[data-article-link]')];
-	const url = new URL(location.href);
 	const savedTopic = url.searchParams.get('topic');
 	let topic = buttons.find((button) => button.dataset.writingTopic === savedTopic)?.dataset.writingTopic ?? 'all';
 	input.value = url.searchParams.get('q') ?? '';
@@ -89,7 +88,7 @@ function initWriting() {
 	});
 	update(false);
 
-	document.addEventListener('click', (event) => {
+	results.addEventListener('click', (event) => {
 		if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
 		if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
@@ -103,15 +102,16 @@ function initWriting() {
 		}
 	}, { signal });
 
-	window.addEventListener('pageshow', (event) => {
-		const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-		if (!event.persisted && navigation?.type !== 'back_forward') return;
-		requestAnimationFrame(() => {
-			const rowId: unknown = history.state?.writingKeyboardRow;
-			rows.find((row) => row.id === rowId && !row.hidden)?.focus({ preventScroll: true });
-		});
-	}, { signal });
+	const rowId: unknown = history.state?.writingKeyboardRow;
+	rows.find((row) => row.id === rowId && !row.hidden)?.focus({ preventScroll: true });
 }
 
-initWriting();
-document.addEventListener('astro:after-swap', initWriting);
+initWriting(new URL(location.href));
+document.addEventListener('astro:before-swap', (event) => {
+	// WebKit must see the filtered list before Astro restores the scroll position.
+	const swap = event.swap;
+	event.swap = () => {
+		swap();
+		initWriting(event.to);
+	};
+});

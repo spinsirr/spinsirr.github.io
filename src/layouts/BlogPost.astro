@@ -218,8 +218,11 @@ const blogLd = {
 			}
 		</style>
 		<script>
-			const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-md]');
-			copyButton?.addEventListener('click', async () => {
+			document.addEventListener('click', async (event) => {
+				if (!(event.target instanceof Element)) return;
+				const copyButton = event.target.closest<HTMLButtonElement>('button[data-copy-md]');
+				if (!copyButton) return;
+
 				try {
 					const url = location.pathname.replace(/\/+$/, '') + '.md';
 					const markdown = await fetch(url).then((response) => response.text());

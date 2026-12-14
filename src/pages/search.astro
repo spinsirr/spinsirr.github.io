@@ -50,53 +50,78 @@ const description = 'Search Spencer Zhao’s writing and research notes.';
 			}
 		</style>
 		<script>
-			const form = document.querySelector<HTMLFormElement>('[data-search-form]');
-			const input = form?.querySelector<HTMLInputElement>('input');
-			const list = document.querySelector<HTMLOListElement>('[data-search-results]');
-			const arrow = document.querySelector<HTMLTemplateElement>('[data-search-arrow]')?.innerHTML;
-			const status = document.querySelector<HTMLElement>('[data-search-status]');
-			let timer: number | undefined;
-			let revision = 0;
-			const escapeHtml = (value: string) => value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character] ?? character);
-			const search = async () => {
-				const current = revision;
-				const query = input?.value.trim() ?? '';
-				const url = new URL(location.href);
-				if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
-				history.replaceState(null, '', `${url.pathname}${url.search}`);
-				if (!query || !list || !status || !arrow) { if (list) list.innerHTML = ''; if (status) status.textContent = 'Start typing to search the archive.'; return; }
-				status.textContent = 'Searching…';
-				try {
-					// Pagefind writes this module after Astro has built the site.
-					const pagefindPath = '/pagefind/pagefind.js';
-					const pagefind = await import(/* @vite-ignore */ pagefindPath);
-					const index = pagefind.createInstance({ noWorker: true });
-					await index.init();
-					const response = await index.search(query);
-					const entries = await Promise.all(response.results.slice(0, 12).map((result: { data: () => Promise<{ url: string; meta: { title?: string; description?: string }; excerpt: string }> }) => result.data()));
-					if (current !== revision) return;
-					status.textContent = `${response.results.length} result${response.results.length === 1 ? '' : 's'}`;
-					list.innerHTML = entries.map((entry, index) => `<li><a href="${escapeHtml(entry.url)}"><h2>${escapeHtml(entry.meta.title ?? 'Untitled')}</h2><p>${entry.excerpt}</p><span>${String(index + 1).padStart(2, '0')} ${arrow}</span></a></li>`).join('');
-				} catch {
-					if (current === revision) status.textContent = 'The search index is available in the production build.';
-				}
-			};
-			form?.addEventListener('submit', (event) => event.preventDefault());
-			const updateSearch = () => {
-				revision++;
-				clearTimeout(timer);
-				if (input?.value.trim()) timer = window.setTimeout(search, 120);
-				else search();
-			};
-			input?.addEventListener('input', updateSearch);
-			window.addEventListener('keydown', (event) => {
-				if (event.key !== 'Escape' || event.defaultPrevented || !input) return;
-				event.preventDefault();
-				input.value = '';
-				updateSearch();
-				input.focus();
-			});
-			const initialQuery = new URLSearchParams(location.search).get('q');
-			if (initialQuery && input) { input.value = initialQuery; search(); }
+			function initSearch() {
+				const form = document.querySelector<HTMLFormElement>('[data-search-form]');
+				const input = form?.querySelector<HTMLInputElement>('input');
+				const list = document.querySelector<HTMLOListElement>('[data-search-results]');
+				const arrow = document.querySelector<HTMLTemplateElement>('[data-search-arrow]')?.innerHTML;
+				const status = document.querySelector<HTMLElement>('[data-search-status]');
+				if (!form || !input || !list || !status || !arrow) return;
+				const controller = new AbortController();
+				const { signal } = controller;
+				let timer: number | undefined;
+				let revision = 0;
+				const escapeHtml = (value: string) => value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character] ?? character);
+				document.addEventListener('astro:before-swap', () => {
+					clearTimeout(timer);
+					revision++;
+					controller.abort();
+				}, { once: true });
+
+				const search = async (query: string) => {
+					const current = revision;
+					if (!query) {
+						list.replaceChildren();
+						status.textContent = 'Start typing to search the archive.';
+						return;
+					}
+					status.textContent = 'Searching…';
+					try {
+						// Pagefind writes this module after Astro has built the site.
+						const pagefindPath = '/pagefind/pagefind.js';
+						const pagefind = await import(/* @vite-ignore */ pagefindPath);
+						if (current !== revision) return;
+						const index = pagefind.createInstance({ noWorker: true });
+						await index.init();
+						if (current !== revision) return;
+						const response = await index.search(query);
+						if (current !== revision) return;
+						const entries = await Promise.all(response.results.slice(0, 12).map((result: { data: () => Promise<{ url: string; meta: { title?: string; description?: string }; excerpt: string }> }) => result.data()));
+						if (current !== revision) return;
+						status.textContent = `${response.results.length} result${response.results.length === 1 ? '' : 's'}`;
+						list.innerHTML = entries.map((entry, index) => `<li><a href="${escapeHtml(entry.url)}"><h2>${escapeHtml(entry.meta.title ?? 'Untitled')}</h2><p>${entry.excerpt}</p><span>${String(index + 1).padStart(2, '0')} ${arrow}</span></a></li>`).join('');
+					} catch {
+						if (current === revision) status.textContent = 'The search index is available in the production build.';
+					}
+				};
+
+				const updateSearch = (immediate = false) => {
+					revision++;
+					clearTimeout(timer);
+					const query = input.value.trim();
+					const url = new URL(location.href);
+					if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
+					if (url.href !== location.href) history.replaceState(history.state, '', url);
+					if (query && !immediate) timer = window.setTimeout(() => search(query), 120);
+					else void search(query);
+				};
+				form.addEventListener('submit', (event) => {
+					event.preventDefault();
+					updateSearch(true);
+				}, { signal });
+				input.addEventListener('input', () => updateSearch(), { signal });
+				window.addEventListener('keydown', (event) => {
+					if (event.key !== 'Escape' || event.defaultPrevented) return;
+					event.preventDefault();
+					input.value = '';
+					updateSearch();
+					input.focus();
+				}, { signal });
+				input.value = new URLSearchParams(location.search).get('q') ?? '';
+				if (input.value) void search(input.value.trim());
+			}
+
+			initSearch();
+			document.addEventListener('astro:after-swap', initSearch);
 		</script>
 </SiteLayout>
