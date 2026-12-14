@@ -6,7 +6,7 @@ import PortfolioWriting from '../components/PortfolioWriting.astro';
 import { CONTACT_PATH, PROFILE, SITE_DESCRIPTION, SITE_TITLE, SOCIALS } from '../consts';
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 
-const socialLinks = SOCIALS.filter(({ icon }) => icon === 'github' || icon === 'linkedin');
+const socialLinks = SOCIALS.filter(({ icon }) => icon !== 'email');
 ---
 
 <PortfolioLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
