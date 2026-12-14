@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/spencer-about.png';
 import ArrowUpRight from '../../components/ArrowUpRight.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { CONTACT_PATH, PROFILE, PROJECTS, SOCIALS, STACK, STATS } from '../../consts';
@@ -36,7 +38,7 @@ const projectUrl = (name: string) => {
 						</div>
 					</div>
 					<figure class="portrait">
-						<img src="/avatar.jpg" alt="Portrait of Spencer Zhao" width="400" height="400" loading="eager" />
+						<Image src={portrait} alt={`Portrait of ${PROFILE.name}`} format="webp" quality={95} priority />
 						<figcaption><span>{PROFILE.name}</span><span>{PROFILE.location}</span></figcaption>
 					</figure>
 				</div>
