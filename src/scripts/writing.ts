@@ -15,7 +15,6 @@ function initWriting(url: URL) {
 	let topic = buttons.find((button) => button.dataset.writingTopic === savedTopic)?.dataset.writingTopic ?? 'all';
 	input.value = url.searchParams.get('q') ?? '';
 	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-	let resultsMotion: Animation | undefined;
 	let indicatorMotion: Animation | undefined;
 	let labelMotion: Animation | undefined;
 	const indicator = document.createElement('span');
@@ -34,9 +33,7 @@ function initWriting(url: URL) {
 		controller.abort();
 	}, { once: true });
 	reducedMotion.addEventListener?.('change', () => {
-		if (!reducedMotion.matches) return;
-		settleIndicator();
-		resultsMotion?.cancel();
+		if (reducedMotion.matches) settleIndicator();
 	}, { signal });
 
 	const update = (writeUrl: boolean) => {
@@ -65,25 +62,20 @@ function initWriting(url: URL) {
 			if (next === topic) return;
 			const start = indicator.getBoundingClientRect();
 			settleIndicator();
-			resultsMotion?.cancel();
 			topic = next;
 			update(true);
 			button.prepend(indicator);
 			if (reducedMotion.matches || !indicator.animate) return;
 			const end = indicator.getBoundingClientRect();
-			const timing = { duration: 320, easing: 'cubic-bezier(.25, .1, .25, 1)' };
+			const timing = { duration: 200, easing: 'cubic-bezier(.25, .1, .25, 1)' };
 			indicatorMotion = indicator.animate([
 				{ transform: `translate(${start.x - end.x}px, ${start.y - end.y}px) scale(${start.width / end.width}, ${start.height / end.height})` },
 				{ transform: 'none' },
 			], timing);
 			labelMotion = button.animate([{ color: 'var(--ink)' }, { color: 'var(--ink)', offset: .55 }, { color: 'white' }], { duration: timing.duration });
-			resultsMotion = results.animate([{ opacity: .58 }, { opacity: 1 }], timing);
 		});
 	}
-	input.addEventListener('input', () => {
-		resultsMotion?.cancel();
-		update(true);
-	});
+	input.addEventListener('input', () => update(true));
 	update(false);
 
 	results.addEventListener('click', (event) => {
