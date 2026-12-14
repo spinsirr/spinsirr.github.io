@@ -19,7 +19,7 @@ const { primary = false, headerTools = false, ...head } = Astro.props;
 		<BaseHead {...head} />
 		{/* Apply Writing filters before the router restores scroll. */}
 		<slot name="head" />
-		<ClientRouter fallback="swap" />
+		<ClientRouter />
 		<script>
 			import '../scripts/page-transitions';
 

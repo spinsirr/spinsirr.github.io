@@ -45,7 +45,7 @@ const blogLd = {
 		{tags.map((tag) => <meta property="article:tag" content={tag} />)}
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(blogLd)} />
 	</Fragment>
-		<main id="main-content" tabindex="-1">
+		<main id="main-content" transition:name={Astro.url.pathname} transition:animate="fade" tabindex="-1">
 			<div class="article-top wrap">
 				<a href="/blog/" data-return-to-writing={post.id}>← Writing</a>
 				<button type="button" aria-live="polite" data-copy-md>Copy Markdown</button>

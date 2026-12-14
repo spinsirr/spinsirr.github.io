@@ -7,7 +7,7 @@ type Props = Omit<ComponentProps<typeof SiteLayout>, 'primary'>;
 
 <SiteLayout {...Astro.props} primary>
 	<slot name="head" slot="head" />
-	<main id="main-content" tabindex="-1"><slot /></main>
+	<main id="main-content" transition:name={Astro.url.pathname} transition:animate="fade" tabindex="-1"><slot /></main>
 </SiteLayout>
 
 <script>
