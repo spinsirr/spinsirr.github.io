@@ -1,72 +1,136 @@
 ---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/spencer-about.png';
 import ArrowUpRight from '../../components/ArrowUpRight.astro';
-import { PROFILE, STACK } from '../../consts';
+import { PROFILE, SOCIALS, STACK } from '../../consts';
 import { projectLink } from '../../data/portfolio-projects';
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
 
 const title = `About | ${PROFILE.name}`;
 const description = `${PROFILE.fullName} is a CoreSpeed cofounder with an M.S. in Computer Engineering from UC Irvine, building backend infrastructure and products.`;
-const toolOrder = ['TypeScript', 'Python', 'Rust', 'SQL', 'Astro', 'React', 'Cloudflare Workers', 'Postgres', 'pgvector', 'MCP', 'Playwright'];
-const tools = toolOrder.filter((tool) => STACK.some(({ items }) => items.includes(tool)));
+const socialLinks = SOCIALS.filter(({ icon }) => icon === 'github' || icon === 'linkedin');
+const tools = STACK.flatMap(({ items }) => items);
+const groups = [
+	{ label: 'Languages', items: ['TypeScript', 'Python', 'Rust', 'SQL'] },
+	{ label: 'Web and testing', items: ['Astro', 'React', 'Cloudflare Workers', 'Playwright'] },
+	{ label: 'Data and agents', items: ['Postgres', 'pgvector', 'MCP'] },
+];
 ---
 
 <PortfolioLayout {title} {description}>
-	<section data-no-reveal aria-labelledby="about-heading">
-		<div class="head"><h1 class="page-title" id="about-heading">About me</h1></div>
-		<div class="bio about-bio">
-			<img class="about-portrait" src="/avatar.jpg" alt="Portrait of Spencer Zhao" width="400" height="400" />
-			<div class="about-copy">
-				<p>I’m <a href="https://corespeed.io/blog/introducing-corespeed">{PROFILE.name}</a>. I’m based in San Jose, and I co-founded <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>.</p>
-				<p>I work on the gateway that handles requests from AI agents. I also work on billing, including <a href="https://corespeed.io/docs/billing">how we count what each customer uses</a>.</p>
-				<p>One of my projects is <a href={projectLink('Lore')}>Lore</a>. A lot of my notes here come from <a href="/blog/reading-the-source-behind-a-memory/">reading the answers it got wrong and going back through the original chats</a>.</p>
-				<p>I maintain <a href={projectLink('Zypher Agent')} target="_blank" rel="noopener">Zypher Agent</a>, an open-source TypeScript framework for building AI agents. See <a href="https://github.com/corespeed-io/zypher-agent/pull/150">my gateway contribution</a>.</p>
+	<div class="about">
+		<header>
+			<div class="tiny">San Jose, California</div>
+			<h1 id="about-heading">Hi, I’m Spencer<span>.</span></h1>
+		</header>
+		<Image class="portrait" src={portrait} alt={`Portrait of ${PROFILE.name}`} format="webp" quality={95} priority />
+		<div class="about-copy">
+			<p>I’m an engineer and <a href="https://corespeed.io/blog/introducing-corespeed">cofounder</a> at <a href={PROFILE.companyUrl} target="_blank" rel="noopener">{PROFILE.company}</a>. I work on the gateway that handles requests from AI agents and the <a href="https://corespeed.io/docs/billing">billing system</a> that tracks usage.</p>
+			<p>A lot of my writing starts with a wrong answer. How could <a href={projectLink('Lore')}>Lore</a> remember a conversation about a shop and still <a href="/blog/reading-the-source-behind-a-memory/">forget its name</a>?</p>
+			<p>I also maintain <a href={projectLink('Zypher Agent')} target="_blank" rel="noopener">Zypher Agent</a>, an open-source TypeScript framework for AI agents. I added support for <a href="https://github.com/corespeed-io/zypher-agent/pull/150">custom headers</a> in Cloudflare Gateway requests.</p>
+			<div class="links">
 				<a href="/about/profile/">Full profile <ArrowUpRight /></a>
-			</div>
-			<div class="about-tools">
-				<p><b>Tools I use</b></p>
-				<div class="stack">{tools.map((tool) => <span>{tool}</span>)}</div>
+				{socialLinks.map(({ href, name }) => <a href={href} target="_blank" rel="noopener">{name} <ArrowUpRight /></a>)}
 			</div>
 		</div>
+	</div>
+	<section class="about-tools" data-no-reveal aria-labelledby="tools-heading">
+		<h2 id="tools-heading">Tools I use</h2>
+		{groups.map(({ label, items }) => (
+			<div>
+				<b>{label}</b>
+				<p>{items.filter((item) => tools.includes(item)).join(', ')}</p>
+			</div>
+		))}
 	</section>
 </PortfolioLayout>
 
 <style>
-	.about-portrait {
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) min(28cqw, 400px);
+		column-gap: min(9cqw, 156px);
+		align-items: center;
+		padding-block: clamp(44px, 3.55cqw, 86px);
+	}
+
+	.about header { align-self: end; }
+	.about .tiny { font-size: clamp(11px, .9cqw, 14px); }
+
+	.about h1 {
+		font-size: clamp(46px, 6.2cqw, 96px);
+		margin: .26em 0 .34em;
+		letter-spacing: -.052em;
+	}
+
+	.portrait {
 		display: block;
-		width: min(42%, 9rem);
+		width: 100%;
 		height: auto;
+		grid-column: 2;
+		grid-row: 1 / 3;
 		border-radius: 12px;
 	}
 
-	@container (min-width: 681px) {
-		.bio.about-bio {
-			max-width: none;
-			display: grid;
-			grid-template-columns: minmax(0, 42em) clamp(10rem, 22cqw, 16rem);
-			grid-template-areas: "copy portrait" "tools portrait";
-			column-gap: 7cqw;
-			align-items: start;
-		}
+	.about-copy { align-self: start; }
 
-		.bio.about-bio > * {
-			margin: 0;
-		}
-
-		.about-bio > .about-copy { grid-area: copy; }
-		.about-bio > .about-tools { grid-area: tools; }
-		.about-copy > p:first-child { margin-top: 0; }
-
-		.about-bio > .about-portrait {
-			grid-area: portrait;
-			width: min(100%, 16rem);
-		}
+	.about-copy p {
+		color: #344860;
+		font-size: clamp(16px, 1.36cqw, 21px);
+		line-height: 1.54;
+		letter-spacing: -.013em;
+		max-width: 63ch;
+		text-wrap: pretty;
 	}
 
-	@media (min-width: 1251px) {
-		.bio.about-bio {
-			grid-template-columns: 1.6fr 1fr;
-			grid-template-areas: "copy portrait" "copy tools";
-			grid-template-rows: auto 1fr;
+	.about-copy p + p { margin-top: .93em; }
+	.about-copy p a { color: var(--blue); }
+	.about-copy p a:hover { text-decoration: underline; text-underline-offset: .17em; }
+	.about-copy .links { flex-wrap: wrap; margin-top: 1.7em; }
+
+	.about-tools {
+		display: grid;
+		grid-template-columns: .86fr 1fr 1.5fr 1fr;
+		gap: 3cqw;
+		padding-block: clamp(32px, 2.55cqw, 56px);
+	}
+
+	.about-tools h2 { font-size: clamp(32px, 2.7cqw, 43px); line-height: 1; }
+	.about-tools b { font-weight: 600; font-size: clamp(15px, 1.1cqw, 17px); }
+
+	.about-tools p {
+		margin-top: .44em;
+		line-height: 1.55;
+		font-size: clamp(14px, 1.06cqw, 16px);
+		color: var(--sub);
+		text-wrap: pretty;
+	}
+
+	@container (max-width: 1100px) {
+		.about-tools { grid-template-columns: 1fr 1.4fr 1fr; }
+		.about-tools h2 { grid-column: 1 / -1; }
+		.about { column-gap: 5cqw; }
+		.portrait { align-self: start; }
+	}
+
+	@container (max-width: 800px) {
+		.about {
+			grid-template-columns: 1fr 25cqw;
+			gap: 26px 3cqw;
+			padding-block: 32px;
 		}
+
+		.about header { align-self: center; }
+		.portrait { grid-row: 1; }
+		.about-copy { grid-column: 1 / -1; }
+		.about h1 { font-size: 9.2cqw; margin: .27em 0 0; }
+		.about .tiny { font-size: clamp(9px, 2.45cqw, 12px); letter-spacing: .055em; }
+		.about-copy .links { gap: 1.28em; font-size: clamp(13px, 3.45cqw, 16px); }
+		.about-tools { grid-template-columns: 1fr; gap: 1.4em; }
+		.about-tools p { margin-top: .18em; font-size: 15px; }
+	}
+
+	@container (max-width: 360px) {
+		.about-copy .links { font-size: 12px; gap: .85em; }
 	}
 </style>
