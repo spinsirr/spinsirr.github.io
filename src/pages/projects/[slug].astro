@@ -1,0 +1,175 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { PROFILE, PROJECTS } from '../../consts';
+import { PROJECT_DETAILS } from '../../data/project-details';
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+
+export const getStaticPaths = (() =>
+	PROJECT_DETAILS.map((project, index) => ({
+		params: { slug: project.slug },
+		props: { project, next: PROJECT_DETAILS[(index + 1) % PROJECT_DETAILS.length] },
+	}))
+) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project, next } = Astro.props;
+const title = `${project.name} | ${PROFILE.name}`;
+const entry = PROJECTS.find(item => item.slug === project.slug);
+const sources = new Map<string, string>();
+for (const link of [project.source, project.related, entry?.evidence]) {
+	if (link && !sources.has(link.href)) sources.set(link.href, link.label);
+}
+if (entry?.repo && !sources.has(entry.repo)) sources.set(entry.repo, 'Source code');
+const screenshots = import.meta.glob<{ default: ImageMetadata }>('../../assets/*.png', { eager: true });
+const screenshot = (suffix: string) => screenshots[`../../assets/${project.slug}${suffix}.png`].default;
+const desktop = project.caption && screenshot('');
+const mobile = project.caption && screenshot('-mobile');
+---
+
+<PortfolioLayout {title} description={project.intro} image={desktop ? desktop.src : undefined}>
+	<article class="project">
+		<div class="project-bar">
+			{project.timelineOnly
+				? <a href="/projects/timeline/">← Timeline</a>
+				: <a href="/projects/">← All projects</a>}
+			<small>{Astro.url.pathname}</small>
+		</div>
+		<div class="overview">
+			<div>
+				<h1>{project.name}<span>.</span></h1>
+				<p class="summary">{project.intro}</p>
+			</div>
+			{typeof project.art === 'number' ? (
+				<canvas aria-hidden="true" data-project-art={project.art} width="600" height="288"></canvas>
+			) : (
+				<div class="illustration">
+					<img src={project.art} alt="" width="1280" height="720" />
+					{project.illustration && <small>AI-generated illustration</small>}
+				</div>
+			)}
+		</div>
+		<p class="tech">{project.tech}</p>
+		<div class="copy">
+			<h2>{project.heading}</h2>
+			{project.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+		</div>
+		{desktop && mobile && (
+			<figure>
+				<picture>
+					<source media="(max-width: 590px)" srcset={mobile.src} width={mobile.width} height={mobile.height} />
+					<img src={desktop.src} width={desktop.width} height={desktop.height} alt={project.caption} />
+				</picture>
+				<figcaption>{project.caption}</figcaption>
+			</figure>
+		)}
+		{[...sources].map(([href, label]) => (
+			<a class="source" href={href}>{label} ↗</a>
+		))}
+		<nav class="project-bar" aria-label="Project navigation">
+			<a href="/projects/">All projects</a>
+			{entry && !project.timelineOnly && <a href="/projects/timeline/">Timeline</a>}
+			<a href={`/projects/${next.slug}/`} rel="next">Next · {next.name} →</a>
+		</nav>
+	</article>
+</PortfolioLayout>
+
+<script>
+	import '../../scripts/project-cards';
+</script>
+
+<style>
+	.project {
+		max-width: 880px;
+		margin: 18px auto 36px;
+		font: 16px/1.55 Arial, sans-serif;
+	}
+	.project-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.project a {
+		font: 500 14px/1.5 Arial, sans-serif;
+		color: var(--blue);
+	}
+	.project a:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.project small, figcaption {
+		font: 12px/1.5 ui-monospace, monospace;
+		color: var(--sub);
+		overflow-wrap: anywhere;
+	}
+	.overview {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(112px, 26%);
+		align-items: center;
+		gap: 16px;
+	}
+	.project h1, .project h2 {
+		line-height: 1.07;
+		letter-spacing: -.04em;
+	}
+	.project h1 {
+		font-size: clamp(39px, 7.3vw, 70px);
+		margin: 15px 0 12px;
+	}
+	.project h2 {
+		font-size: clamp(24px, 4vw, 32px);
+		margin: 20px 0 12px;
+	}
+	.project p {
+		color: #324969;
+		margin: 8px 0;
+		max-width: 67ch;
+	}
+	.project .summary {
+		font-size: clamp(17px, 2.6vw, 21px);
+		line-height: 1.42;
+		max-width: 52ch;
+	}
+	.overview canvas, .illustration img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 600 / 288;
+		object-fit: cover;
+		mix-blend-mode: multiply;
+		border-radius: 8px;
+		display: block;
+	}
+	.illustration { text-align: center; }
+	.project .tech {
+		color: #214c9a;
+		font: 14px/1.65 Arial, sans-serif;
+	}
+	.copy {
+		border-top: 1px solid var(--line);
+		margin-top: 18px;
+		padding-top: 2px;
+	}
+	figure { margin: 20px 0 0; }
+	picture img {
+		display: block;
+		width: 100%;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+	}
+	figcaption { margin-top: 7px; }
+	.source { display: inline-block; margin: 8px 16px 0 0; }
+	nav.project-bar {
+		margin-top: 24px;
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
+	}
+	@media (max-width: 590px) {
+		.project { font-size: 15px; }
+		.project-bar { gap: 6px; }
+		.project a, .project .tech { font-size: 13px; }
+		.overview { display: block; }
+		.overview canvas, .illustration { display: none; }
+		picture img { max-width: 358px; margin: auto; }
+	}
+</style>
