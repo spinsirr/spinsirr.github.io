@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import { PROFILE } from '../../consts';
+import { PROFILE, PROJECTS } from '../../consts';
 import { PROJECT_DETAILS } from '../../data/project-details';
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
 
@@ -14,6 +14,12 @@ export const getStaticPaths = (() =>
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { project, next } = Astro.props;
 const title = `${project.name} | ${PROFILE.name}`;
+const entry = PROJECTS.find(item => item.slug === project.slug);
+const sources = new Map<string, string>();
+for (const link of [project.source, project.related, entry?.evidence]) {
+	if (link && !sources.has(link.href)) sources.set(link.href, link.label);
+}
+if (entry?.repo && !sources.has(entry.repo)) sources.set(entry.repo, 'Source code');
 const screenshots = import.meta.glob<{ default: ImageMetadata }>('../../assets/*.png', { eager: true });
 const screenshot = (suffix: string) => screenshots[`../../assets/${project.slug}${suffix}.png`].default;
 const desktop = project.caption && screenshot('');
@@ -56,11 +62,12 @@ const mobile = project.caption && screenshot('-mobile');
 				<figcaption>{project.caption}</figcaption>
 			</figure>
 		)}
-		{[project.source, project.related].map(link => link && (
-			<a class="source" href={link.href}>{link.label} ↗</a>
+		{[...sources].map(([href, label]) => (
+			<a class="source" href={href}>{label} ↗</a>
 		))}
 		<nav class="project-bar" aria-label="Project navigation">
 			<a href="/projects/">All projects</a>
+			{entry && !project.timelineOnly && <a href="/projects/timeline/">Timeline</a>}
 			<a href={`/projects/${next.slug}/`} rel="next">Next · {next.name} →</a>
 		</nav>
 	</article>
