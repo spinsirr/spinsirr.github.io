@@ -80,6 +80,7 @@ export const STACK: StackGroup[] = [
 export type ProjectGroup = 'CoreSpeed' | 'Products' | 'Open source' | 'Hardware';
 
 export interface Project {
+	slug: string;
 	name: string;
 	image: string;
 	/** Generated images are conceptual and must be labeled as such in the UI. */
@@ -105,6 +106,7 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
 	{
+		slug: 'corespeed',
 		name: 'CoreSpeed',
 		image: '/projects/corespeed.webp',
 		imageKind: 'illustration',
@@ -119,6 +121,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Current',
 	},
 	{
+		slug: 'paas',
 		name: 'CoreSpeed PaaS',
 		image: '/projects/paas.webp',
 		imageKind: 'illustration',
@@ -130,6 +133,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Sunset',
 	},
 	{
+		slug: 'billing',
 		name: 'CoreSpeed Billing',
 		image: '/projects/billing.webp',
 		imageKind: 'illustration',
@@ -141,6 +145,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Absorbed',
 	},
 	{
+		slug: 'mcp',
 		name: 'MCP Gateway',
 		image: '/projects/mcp.webp',
 		imageKind: 'illustration',
@@ -152,6 +157,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Sunset',
 	},
 	{
+		slug: 'ai-gateway',
 		name: 'AI Gateway',
 		image: '/projects/ai-gateway.webp',
 		imageKind: 'illustration',
@@ -163,6 +169,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Absorbed',
 	},
 	{
+		slug: 'deckspeed',
 		name: 'DeckSpeed',
 		image: '/projects/deckspeed.webp',
 		imageKind: 'illustration',
@@ -175,6 +182,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Sunset',
 	},
 	{
+		slug: 'ag0',
 		name: 'AG0',
 		image: '/projects/ag0.webp',
 		imageKind: 'illustration',
@@ -186,6 +194,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Sunset',
 	},
 	{
+		slug: 'xclaw',
 		name: 'xclaw',
 		image: '/projects/xclaw.webp',
 		imageKind: 'illustration',
@@ -197,6 +206,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Sunset',
 	},
 	{
+		slug: 'sarea',
 		name: 'Sarea',
 		image: '/projects/sarea.webp',
 		imageKind: 'illustration',
@@ -208,6 +218,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Sunset',
 	},
 	{
+		slug: 'buildlog',
 		name: 'BuildLog',
 		image: '/projects/buildlog.webp',
 		imageKind: 'illustration',
@@ -221,6 +232,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Live',
 	},
 	{
+		slug: 'fixo',
 		name: 'Fixo',
 		image: '/projects/fixo.webp',
 		imageKind: 'project',
@@ -236,6 +248,7 @@ export const PROJECTS: Project[] = [
 		featured: true,
 	},
 	{
+		slug: 'hive',
 		name: 'Hive',
 		image: '/projects/hive.webp',
 		imageKind: 'project',
@@ -250,6 +263,7 @@ export const PROJECTS: Project[] = [
 		badge: 'Demo paused',
 	},
 	{
+		slug: 'ordercue',
 		name: 'OrderCue',
 		image: '/projects/ordercue.webp',
 		imageKind: 'illustration',
@@ -263,6 +277,7 @@ export const PROJECTS: Project[] = [
 		featured: true,
 	},
 	{
+		slug: 'zypher',
 		name: 'Zypher Agent',
 		image: '/projects/zypher.webp',
 		imageKind: 'illustration',
@@ -278,6 +293,7 @@ export const PROJECTS: Project[] = [
 		featured: true,
 	},
 	{
+		slug: 'lore',
 		name: 'Lore',
 		image: '/projects/lore.webp',
 		imageKind: 'illustration',
@@ -292,6 +308,7 @@ export const PROJECTS: Project[] = [
 		badge: 'OSS',
 	},
 	{
+		slug: 'fpga-clock',
 		name: 'FPGA Clock',
 		image: '/projects/fpga-clock.webp',
 		imageKind: 'illustration',
@@ -304,6 +321,7 @@ export const PROJECTS: Project[] = [
 		featured: true,
 	},
 	{
+		slug: 'mini-ups',
 		name: 'Mini-UPS',
 		image: '/projects/mini-ups.webp',
 		imageKind: 'illustration',

@@ -1,5 +1,5 @@
 ---
-import { PORTFOLIO_PROJECTS, projectLink, type PortfolioProjectId } from '../data/portfolio-projects';
+import { PORTFOLIO_PROJECTS, type PortfolioProjectId } from '../data/portfolio-projects';
 import ArrowUpRight from './ArrowUpRight.astro';
 
 interface Props {
@@ -15,18 +15,15 @@ const groups: { title: string; projects: PortfolioProjectId[] }[] = featured
 		{ title: 'More projects', projects: ['fixo', 'buildlog', 'zypher', 'ordercue'] },
 		{ title: 'Past work at CoreSpeed', projects: ['deckspeed', 'ai-gateway', 'ag0'] },
 	];
-const projectIds = groups.flatMap(({ projects }) => projects);
-
-const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: string }>> = {
-	'app-permissions': { label: 'Visit CoreSpeed', href: projectLink('CoreSpeed') },
-	fixo: { label: 'Visit Fixo', href: projectLink('Fixo') },
-	buildlog: { label: 'Visit BuildLog', href: projectLink('BuildLog') },
-	zypher: { label: 'Source code', href: projectLink('Zypher Agent', 'repo') },
-};
 ---
 
 <section class:list={['project-showcase', { featured }]} data-no-reveal aria-labelledby="portfolio-projects-heading">
-	{!featured && <h1 id="portfolio-projects-heading">Projects<span aria-hidden="true">.</span></h1>}
+	{!featured && (
+		<div class="project-group-heading">
+			<h1 id="portfolio-projects-heading">Projects<span aria-hidden="true">.</span></h1>
+			<a href="/projects/timeline/">Full timeline →</a>
+		</div>
+	)}
 	{groups.map(({ title, projects }) => (
 		<Fragment>
 			<div class="project-group-heading">
@@ -37,7 +34,7 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 				{projects.map((id) => {
 					const project = PORTFOLIO_PROJECTS[id];
 					return (
-						<button class="portfolio-card project-tile" type="button" aria-haspopup="dialog" aria-controls={`project-${id}`} aria-labelledby={`project-label-${id}`} aria-describedby={`project-summary-${id}`}>
+						<a class="portfolio-card project-tile" href={`/projects/${id}/`} aria-labelledby={`project-label-${id}`} aria-describedby={`project-summary-${id}`}>
 							<span class="project-art">
 								<canvas aria-hidden="true" data-project-art={project.art}></canvas>
 							</span>
@@ -45,122 +42,22 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 								<span class="project-name"><span id={`project-label-${id}`}>{project.name}</span><ArrowUpRight /></span>
 								<span class="project-summary" id={`project-summary-${id}`}>{project.summary}</span>
 							</span>
-						</button>
+						</a>
 					);
 				})}
 			</div>
 		</Fragment>
 	))}
-	{!featured && <a class="project-timeline" href="/projects/timeline/">Full project timeline <ArrowUpRight /></a>}
-
-	{projectIds.map((id) => {
-		const project = PORTFOLIO_PROJECTS[id];
-		const related = relatedLinks[id];
-		const external = project.source && new URL(project.source.href, Astro.url).origin !== Astro.url.origin;
-		return (
-			<dialog class="project-dialog" id={`project-${id}`} aria-labelledby={`project-name-${id}`}>
-				<div class="project-art">
-					<canvas aria-hidden="true" data-project-art={project.art}></canvas>
-				</div>
-				<div class="project-detail">
-					<h2 id={`project-name-${id}`}>{project.name}</h2>
-					<p>{project.detail}</p>
-					{project.source && (
-						<div class="project-sources">
-							<a href={project.source.href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>{project.source.label} <ArrowUpRight /></a>
-							{related && <a href={related.href} target="_blank" rel="noopener">{related.label} <ArrowUpRight /></a>}
-						</div>
-					)}
-				</div>
-				<form method="dialog">
-					<button class="project-close" type="submit" aria-label="Close" autofocus>×</button>
-				</form>
-			</dialog>
-		);
-	})}
+	{!featured && (
+		<div class="project-footer">
+			<a href="/">← Home</a>
+			<a href="/projects/timeline/">Full project timeline →</a>
+		</div>
+	)}
 </section>
 
 <script>
-	import { printDots } from '../scripts/project-print-dots';
-
-	function initProjects() {
-		const showcase = document.querySelector('.project-showcase');
-		if (!showcase) return;
-		const visible = new Set<HTMLCanvasElement>();
-		const pending = new Set<HTMLCanvasElement>();
-		let dialogArt: HTMLCanvasElement | undefined;
-		let frame = 0;
-
-		function drawNext() {
-			frame = 0;
-			const canvas = dialogArt && pending.has(dialogArt) ? dialogArt : pending.values().next().value;
-			if (!canvas) return;
-			pending.delete(canvas);
-			printDots(canvas);
-			if (pending.size) frame = requestAnimationFrame(drawNext);
-		}
-
-		function queue(canvas: HTMLCanvasElement) {
-			if (!visible.has(canvas)) return;
-			pending.add(canvas);
-			if (!frame) frame = requestAnimationFrame(drawNext);
-		}
-
-		const resize = new ResizeObserver((entries) => {
-			for (const { target } of entries) if (target instanceof HTMLCanvasElement) queue(target);
-		});
-
-		function watch(canvas: HTMLCanvasElement, show: boolean) {
-			if (show) {
-				visible.add(canvas);
-				resize.observe(canvas);
-				queue(canvas);
-			} else {
-				visible.delete(canvas);
-				pending.delete(canvas);
-				resize.unobserve(canvas);
-			}
-		}
-
-		const cards = new IntersectionObserver((entries) => {
-			for (const { target, isIntersecting } of entries) {
-				if (target instanceof HTMLCanvasElement) watch(target, isIntersecting);
-			}
-		}, { rootMargin: '120px' });
-		showcase.querySelectorAll<HTMLCanvasElement>('.project-tile canvas').forEach((canvas) => cards.observe(canvas));
-		const redraw = () => visible.forEach(queue);
-		window.addEventListener('resize', redraw);
-		document.addEventListener('astro:before-swap', () => {
-			cancelAnimationFrame(frame);
-			cards.disconnect();
-			resize.disconnect();
-			window.removeEventListener('resize', redraw);
-		}, { once: true });
-
-		showcase.addEventListener('click', (event) => {
-			if (!(event.target instanceof Element)) return;
-			const trigger = event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]');
-			if (!trigger) return;
-			const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
-			if (dialog instanceof HTMLDialogElement) {
-				trigger.focus({ preventScroll: true });
-				dialog.showModal();
-				const canvas = dialog.querySelector('canvas');
-				if (canvas) {
-					dialogArt = canvas;
-					watch(canvas, true);
-					dialog.addEventListener('close', () => {
-						if (dialog.open) return;
-						watch(canvas, false);
-						if (dialogArt === canvas) dialogArt = undefined;
-					}, { once: true });
-				}
-			}
-		});
-	}
-
-	initProjects();
-	document.addEventListener('astro:after-swap', initProjects);
+	import '../scripts/project-cards';
 </script>
 
 <style>
@@ -188,8 +85,10 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 		color: var(--project-accent);
 	}
 
-	.project-group-heading {
+	.project-group-heading,
+	.project-footer {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: baseline;
 		gap: 10px;
@@ -229,8 +128,7 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 		color: var(--ink);
 	}
 
-	.project-tile:focus-visible,
-	.project-dialog .project-close:focus-visible {
+	.project-tile:focus-visible {
 		outline: 3px solid var(--blue);
 		outline-offset: 2px;
 	}
@@ -272,8 +170,7 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 		color: var(--blue);
 	}
 
-	.project-summary,
-	.project-detail p {
+	.project-summary {
 		display: block;
 		margin: 8px 0 0;
 		font-size: clamp(14px, 1.2vw, 17px);
@@ -282,74 +179,22 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 		text-wrap: pretty;
 	}
 
-	.project-showcase a {
+	.project-group-heading a,
+	.project-footer a {
 		color: var(--blue);
 		font-size: 14px;
 		text-underline-offset: 3px;
 	}
 
-	.project-showcase a:hover,
-	.project-dialog a {
+	.project-group-heading a:hover,
+	.project-footer a:hover {
 		text-decoration: underline;
 	}
 
-	.project-timeline {
-		display: inline-block;
-		margin-top: 20px;
-	}
-
-	.project-dialog {
-		box-sizing: border-box;
-		position: fixed;
-		inset: 0;
-		margin: auto;
-		width: min(92%, 510px);
-		max-height: calc(100% - 2rem);
-		overflow: auto;
-		border: 0;
-		border-radius: 10px;
-		padding: 0;
-		font: inherit;
-		background: var(--paper);
-		color: var(--ink);
-		box-shadow: 0 14px 80px #14275335;
-	}
-
-	.project-dialog::backdrop {
-		background: #101f38a6;
-	}
-
-	.project-detail {
-		padding: 24px;
-	}
-
-	.project-detail h2 {
-		margin: 0;
-	}
-
-	.project-sources {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 16px;
-		margin-top: 20px;
-	}
-
-	.project-dialog form {
-		margin: 0;
-	}
-
-	.project-dialog .project-close {
-		position: absolute;
-		top: 10px;
-		right: 10px;
-		width: 36px;
-		border: 1px solid #142a4622;
-		border-radius: 50%;
-		padding: 0;
-		background: var(--project-card);
-		color: var(--ink);
-		font-size: 22px;
-		line-height: 34px;
+	.project-footer {
+		margin-top: 24px;
+		border-top: 1px solid var(--line);
+		padding-top: 14px;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -404,10 +249,6 @@ const relatedLinks: Partial<Record<PortfolioProjectId, { label: string; href: st
 		.project-summary {
 			font-size: 13px;
 			margin-top: 5px;
-		}
-
-		.project-detail {
-			padding: 18px;
 		}
 	}
 </style>

@@ -26,10 +26,10 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 		<main id="main-content" transition:name={Astro.url.pathname} transition:animate="fade" tabindex="-1">
 			<header class="page-head wrap">
 				<div class="head-meta">
-					<span>Selected Projects</span>
+					<a href="/projects/">← All projects</a>
 					<span class="year-range">{years.at(-1)} → {years[0]}</span>
 				</div>
-				<h1>Selected<br />Work.</h1>
+				<h1>Timeline<span aria-hidden="true">.</span></h1>
 				<p class="lead">A timeline of products, infrastructure, open source, and hardware.</p>
 			</header>
 
@@ -69,24 +69,23 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 														<div>
 															<p class="kind">{groupLabels[project.group]}{project.badge && project.badge !== 'OSS' && ` / ${project.badge}`}</p>
 															<h3>
-																{project.href ? (
-																	<a href={project.href} target="_blank" rel="noopener">
-																		<span>{project.name}</span>
-																		<ArrowUpRight class="title-arrow" />
-																	</a>
-																) : project.name}
+																<a href={`/projects/${project.slug}/`}>
+																	<span>{project.name}</span>
+																	<ArrowUpRight class="title-arrow" />
+																</a>
 															</h3>
 														</div>
 													</header>
 
 													<p class="summary">{project.blurb}</p>
-												{project.evidence && <p class="project-evidence"><a href={project.evidence.href}>{project.evidence.label}</a></p>}
+													{project.evidence && <p class="project-evidence"><a href={project.evidence.href}>{project.evidence.label}</a></p>}
 
 													<footer class="project-foot">
 														<ul aria-label={`${project.name} technologies`}>
 															{project.tags.map((tag) => <li translate="no">{tag}</li>)}
 														</ul>
-														{project.repo && project.repo !== project.href && <a href={project.repo} target="_blank" rel="noopener">View source</a>}
+														{project.href && project.href !== project.repo && <a href={project.href} target="_blank" rel="noopener">Visit site</a>}
+														{project.repo && <a href={project.repo} target="_blank" rel="noopener">View source</a>}
 													</footer>
 												</div>
 											</article>
@@ -101,7 +100,11 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 		</main>
 
 		<style>
-			.project-evidence a { text-decoration: underline; text-underline-offset: 0.15em; }
+			.project-evidence a {
+				color: #b6c8ff;
+				text-decoration: underline;
+				text-underline-offset: 0.15em;
+			}
 
 			.page-head {
 				padding-top: clamp(2rem, 5vw, 5rem);
@@ -125,11 +128,18 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				font-variant-numeric: tabular-nums;
 			}
 			.page-head h1 {
-				max-width: 8ch;
 				margin-top: clamp(2rem, 5vw, 4rem);
-				font-size: clamp(4.3rem, 13vw, 10rem);
-				line-height: 0.82;
-				text-wrap: balance;
+				font-size: clamp(39px, 7.3vw, 70px);
+				line-height: 1.07;
+			}
+			.page-head h1 span {
+				color: #f26332;
+			}
+			.head-meta a {
+				font: 14px var(--font-sans);
+				letter-spacing: normal;
+				text-transform: none;
+				color: var(--accent);
 			}
 			.page-head .lead {
 				margin: 1.8rem 0 0;
@@ -258,7 +268,13 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				text-shadow: 0 1px 6px #000;
 			}
 			.project-card a.image-note {
+				z-index: 1;
 				color: rgba(255, 255, 255, 0.8);
+			}
+			.project-evidence a,
+			.project-foot a {
+				position: relative;
+				z-index: 1;
 			}
 			.project-content {
 				display: flex;
@@ -298,6 +314,14 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				text-decoration: none;
 				color: inherit;
 			}
+			.project-head h3 a::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+			}
+			.project-head h3 a:focus-visible {
+				outline-color: #b6c8ff;
+			}
 			.project-head :global(.title-arrow) {
 				flex: 0 0 auto;
 				margin-top: 0.05em;
@@ -318,6 +342,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 			}
 			.project-foot {
 				display: flex;
+				flex-wrap: wrap;
 				align-items: center;
 				justify-content: space-between;
 				gap: 1rem;
@@ -325,6 +350,7 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 			}
 			.project-foot ul {
 				display: flex;
+				flex: 1 1 12rem;
 				flex-wrap: wrap;
 				gap: 0.35rem 0.9rem;
 				list-style: none;
@@ -356,9 +382,6 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 			}
 
 			@media (max-width: 720px) {
-				.page-head h1 {
-					font-size: clamp(4rem, 22vw, 7rem);
-				}
 				.year-block {
 					display: block;
 					padding-bottom: 4.5rem;
@@ -407,7 +430,11 @@ const dateLabel = (project: Project) => project.dateLabel ?? month(project.start
 				}
 				.project-foot {
 					align-items: flex-start;
-					flex-direction: column;
+					justify-content: flex-start;
+					row-gap: 0;
+				}
+				.project-foot ul {
+					flex-basis: 100%;
 				}
 			}
 
