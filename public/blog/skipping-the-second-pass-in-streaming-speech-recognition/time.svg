@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="550" viewBox="0 0 1000 550" role="img" aria-labelledby="title desc">
+  <title id="title">Estimated inference time per recording</title>
+  <desc id="desc">The first part takes 211 milliseconds in all three cases. An early decision halves the work to finish drafts.</desc>
+  <rect width="1000" height="550" fill="#f7f5ef"/>
+  <g font-family="Arial, sans-serif" fill="#172d41">
+    <text x="42" y="62" font-size="39" font-weight="bold">Estimated time per recording</text>
+    <g font-size="28">
+      <rect x="44" y="97" width="23" height="23" fill="#315f99"/><text x="81" y="119">Live audio</text>
+      <rect x="314" y="97" width="23" height="23" fill="#ce6a36"/><text x="351" y="119">Finish draft</text>
+      <rect x="640" y="97" width="23" height="23" fill="#187562"/><text x="677" y="119">Second pass</text>
+    </g>
+    <g transform="translate(44 198)" font-size="32">
+      <text>Always run a second pass</text><text x="910" text-anchor="end" font-weight="bold">341 ms</text>
+      <rect y="20" width="910" height="42" fill="#e4e4de"/>
+      <rect y="20" width="562.9" height="42" fill="#315f99"/>
+      <rect y="20" x="562.9" width="0.0" height="42" fill="#ce6a36"/>
+      <rect y="20" x="562.9" width="347.1" height="42" fill="#187562"/>
+    </g>
+    <g transform="translate(44 322)" font-size="32">
+      <text>Decide after the draft</text><text x="910" text-anchor="end" font-weight="bold">329 ms</text>
+      <rect y="20" width="910" height="42" fill="#e4e4de"/>
+      <rect y="20" width="562.9" height="42" fill="#315f99"/>
+      <rect y="20" x="562.9" width="139.0" height="42" fill="#ce6a36"/>
+      <rect y="20" x="702.0" width="176.5" height="42" fill="#187562"/>
+    </g>
+    <g transform="translate(44 446)" font-size="32">
+      <text>Decide when audio ends</text><text x="910" text-anchor="end" font-weight="bold">303 ms</text>
+      <rect y="20" width="910" height="42" fill="#e4e4de"/>
+      <rect y="20" width="562.9" height="42" fill="#315f99"/>
+      <rect y="20" x="562.9" width="69.7" height="42" fill="#ce6a36"/>
+      <rect y="20" x="632.6" width="177.3" height="42" fill="#187562"/>
+    </g>
+  </g>
+</svg>
