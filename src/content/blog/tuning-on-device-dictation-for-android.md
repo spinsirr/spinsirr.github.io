@@ -1,6 +1,6 @@
 ---
 title: 'Tuning on-device dictation for an Android keyboard'
-description: 'I cut P95 time from the last audio frame to corrected text from 550 to 432 ms on a REDMI phone. All 90 final transcripts stayed the same.'
+description: 'After the last audio frame, P95 time to corrected text fell from 550 ms to 432 ms. All 90 final transcripts stayed the same.'
 pubDate: 'Dec 19 2026'
 kind: field-note
 tags: ['Android', 'Speech recognition', 'Performance', 'Evaluation']
@@ -8,15 +8,15 @@ featured: false
 draft: false
 ---
 
-![Time from the last audio frame to corrected text on a REDMI phone. The revised version finishes faster on 89 of 90 recordings.](/blog/tuning-on-device-dictation-for-android/latency.svg)
+My Android keyboard, sona, returned corrected text in under half a second on **89 of 90 recordings**, up from 74. Once the second pass had a complete transcript, I skipped the last step of the live draft. I also ran independent corrections in parallel.
 
-*Each line connects two runs on the same recording. I timed the last audio frame to the end of correction. P95 is the 86th time out of 90, in order from fastest to slowest.*
+![P95 time from the last audio frame to corrected text fell from 550 to 432 ms. Each line pairs the original and revised times for one recording.](/blog/tuning-on-device-dictation-for-android/latency.svg)
 
-I hold the space bar on my Android keyboard, say a sentence, and let go. I want to see words while I speak. When I lift my thumb, I want the final text in the app within half a second.
+*I timed each recording from the last audio frame until correction finished. P95 is the 86th time when I sort the 90 results from fastest to slowest.*
 
-One recording made the problem clear. The second speech model took 367 ms. The corrected text took 608 ms. And the keyboard still had to send it to the app.
+One recording showed me where to look. The second speech model took 367 ms, but the corrected text took 608 ms. The keyboard still had to send it to the app.
 
-I built a keyboard called sona to work through that gap. The first thing I timed was the neural network. The most useful line I changed decided whether to run it at all.
+That last step matters when I dictate. I hold the space bar to speak and see words as I go. When I lift my thumb, I want the final text on screen within half a second. I measured that delay separately.
 
 ## Three clocks on one phone
 
@@ -52,9 +52,9 @@ For the preview, I let the engine try up to two extra steps near the start. It c
 
 ## What I put on the NPU
 
-On my REDMI phone (SM8735), I used Qualcomm QNN to run the encoder and joiner on the neural processing unit. The encoder turns audio into features. The joiner combines those features with recent text to score the next token. The CPU runs the small text decoder and tracks the four candidates.
+I moved the encoder and joiner to the phone’s neural processing unit (NPU). The encoder turns audio into features. The joiner combines those features with recent text to score the next token. The CPU runs the small text decoder and tracks the four candidates.
 
-I measured the decoder at a median of 0.047 ms per regular block in one 16-bit run. I left it on the CPU.
+The decoder took a median of 0.047 ms per regular block in the power test. I left it on the CPU.
 
 The power setting mattered more. I replayed one public sample repeatedly on battery power, with 166 regular blocks per setting.
 
@@ -66,7 +66,7 @@ The power setting mattered more. I replayed one public sample repeatedly on batt
 
 I chose the third setting. The phone could release the request while it waited for more audio. These short trials estimate power for the entire phone. They cannot predict battery life.
 
-Next I changed the encoder to 8-bit weights and kept 16-bit activations (W8A16). In an unpaced replay of 96 clips, median encoder time fell from 24.8 to 16.7 ms. The two versions made 168 and 167 errors over 997 reference units. I treated that difference as inconclusive.
+Next I halved the number of bits per encoder weight and kept the activation precision unchanged. In an unpaced replay of 96 clips, median encoder time fell from 24.8 to 16.7 ms. The two versions made 168 and 167 errors over 997 reference units. I treated that difference as inconclusive.
 
 ### The cost of passing state to the next block
 
@@ -80,7 +80,7 @@ Across 70 real-time blocks per version, median cache handling fell from 2.969 to
 
 I replaced the two streaming models with one live X-ASR model and a separate [offline X-ASR model](https://huggingface.co/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-2026-06-03). Both run locally. The second model reads the audio again and can produce words outside the four live candidates.
 
-I compared the two outputs on a PC using 10,000 recordings from 211 speakers. The set contained 4,800 [AISHELL-1](https://www.openslr.org/33/), 4,000 [LibriSpeech](https://www.openslr.org/12/) and 1,200 [ASCEND](https://huggingface.co/datasets/CAiRE/ASCEND) clips. I used 32-bit models, the blended streaming encoder and a beam width of four.
+I compared the two outputs on a computer using 10,000 recordings from 211 speakers. The set contained 4,800 [AISHELL-1](https://www.openslr.org/33/), 4,000 [LibriSpeech](https://www.openslr.org/12/) and 1,200 [ASCEND](https://huggingface.co/datasets/CAiRE/ASCEND) clips.
 
 I counted Chinese characters, English words and digit sequences. Mixed error rate (MER) divides insertions, deletions and substitutions by the number of reference units.
 
@@ -106,7 +106,7 @@ String tail = complete
 
 If the second result is missing or incomplete, the keyboard still finishes the live transcript. I also ran independent Chinese passages through correction in parallel and read character scores in batches.
 
-| REDMI replay · 90 clips | P95 to corrected text | Errors |
+| Phone replay · 90 clips | P95 to corrected text | Errors |
 | --- | ---: | ---: |
 | Original whole clip | 550 ms | 155 |
 | Faster sliding window | 479 ms | 173 |
@@ -132,7 +132,7 @@ I used a separate test in the keyboard. I played **one public sample 20 times** 
 
 I tested three ways to reduce repeated work. These experiments ran on computers. The keyboard still uses the full second pass.
 
-**Predict the next candidates.** I used the live transcript to suggest candidates for the offline decoder. The decoder checked them in batches and computed any missing scores. On the 90 recordings, Mac decoding time dropped 23%. The whole second pass only went from 141.4 to 136.3 ms on average. All token sequences matched.
+**Predict the next candidates.** I used the live transcript to suggest candidates for the offline decoder. The decoder checked them in batches and computed any missing scores. On the 90 recordings, decoding time dropped 23%. The whole second pass went from 141.4 to 136.3 ms on average. All token sequences matched.
 
 **Reuse the encoder.** I tested a cascaded encoder by freezing the streaming encoder and training a small convolutional network to refine its output. The offline transcripts supplied the training targets. Adding 9,671 recordings took training from 6.35 to 14.50 hours of audio.
 
@@ -156,7 +156,7 @@ For a broader replay, I split all 10,000 clips into five groups by speaker. Each
 
 At release, the rule sent 5,014 clips straight to the offline model. Another 36 went there after the streaming model returned no text. That left **4,950 skipped second passes** and 69 extra errors. MER rose from 4.473% to 4.523%.
 
-I estimated total inference time from three rounds of single-threaded measurements on a Mac M4 Pro. I used the 90 clips to estimate the cost per streaming block, offline window and decoding frame. The estimate excludes the decision rule, model loading and the interface.
+I used the 90 recordings to estimate how much inference time each choice would save on a computer. The estimate excludes the decision rule, model loading and the interface.
 
 | Decision point | Second passes skipped | Estimated time saved |
 | --- | ---: | ---: |
@@ -165,8 +165,20 @@ I estimated total inference time from three rounds of single-threaded measuremen
 
 Waiting for the final draft gave the rule more information. It also forced every clip to pay for the end of the streaming pass. On the 90 continuous recordings, the earlier rule skipped only 24 second passes. The estimated saving fell to 5.3%.
 
-[Download the replay results](/blog/tuning-on-device-dictation-for-android/replay.csv). In the file, `prefix50` makes the decision at release. The `final50` rule waits for the final draft. The 90 clips overlap the larger set by 71 recordings. The estimates describe computation on the Mac. I have yet to measure the rule on the phone.
+[Download the replay results](/blog/tuning-on-device-dictation-for-android/replay.csv). In the file, `prefix50` makes the decision at release. The `final50` rule waits for the final draft. I have yet to measure the rule on the phone.
 
 The next test I care about is the one my thumb starts. I want to run those same 90 recordings through the keyboard, with and without the rule, and time the frame that shows the words.
+
+## Benchmark Setup
+
+**Phone.** I ran the Android tests on an ARM64 phone with an SM8735 chip. QNN ran the encoder and joiner on the NPU through the HTP backend. The CPU extracted audio features, ran the decoder and managed beam search.
+
+**Precision.** The power test used a 16-bit encoder and joiner. For the weight comparison, I changed the encoder from 16-bit to 8-bit weights and kept 16-bit activations. The cache test used this W8A16 encoder, a 16-bit joiner and four candidates.
+
+**Timing.** I replayed the 90 continuous clips in real time, feeding the phone 40 ms of audio per frame. I timed each version once per clip. The separate display test used Android’s `DisplayPresentTime` for 20 repeats of one clip.
+
+**Accuracy.** On the computer, both X-ASR models used FP32 weights, a beam width of four and the same punctuation adjustment. The streaming model used the blended encoder. The 10,000 recordings included 71 of the 90 continuous clips.
+
+**Time estimates.** I used one CPU thread on an M4 Pro with ONNX Runtime. I ran the 90 clips three times and took the median for each stage per clip. I estimated total time from the number of streaming blocks, offline windows and decoding frames.
 
 *The timing chart and data use public recordings from CAiRE’s ASCEND corpus. I share the derived measurements under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The downloads contain no audio or transcripts.*
